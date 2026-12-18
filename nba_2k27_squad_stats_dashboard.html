@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NBA 2K27 Squad Stats</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            surface: {
+              950: '#070b14',
+              900: '#0b1120',
+              850: '#0f172a',
+              800: '#162036',
+              700: '#1e293b'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #070b14;
+      color: #f1f5f9;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    /* Custom subtle scrollbar for horizontal tables */
+    .custom-scroll::-webkit-scrollbar {
+      height: 8px;
+      width: 8px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #0b1120;
+      border-radius: 999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+    /* Sticky column shadow */
+    .sticky-col-shadow {
+      box-shadow: 4px 0 12px -4px rgba(0, 0, 0, 0.55);
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-surface-950 text-slate-100 antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+  <!-- TOP HEADER BAR -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-surface-900/90 backdrop-blur-md">
+    <div class="mx-auto max-w-[1600px] px-4 py-3.5 sm:px-6 lg:px-8">
+      <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        <!-- Brand & Status -->
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-sky-500 to-blue-700 shadow-lg shadow-sky-500/20">
+            <svg class="h-5 w-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <path d="M5.65 5.65c3.5 3.5 3.5 9.2 0 12.7"></path>
+              <path d="M18.35 5.65c-3.5 3.5-3.5 9.2 0 12.7"></path>
+              <line x1="2" y1="12" x2="22" y2="12"></line>
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <h1 class="text-lg font-extrabold tracking-tight text-white sm:text-xl">NBA 2K27 Squad Stats</h1>
+              <span id="syncBadge" class="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-0.5 text-xs font-medium text-amber-300">
+                <span class="h-1.5 w-1.5 rounded-full bg-amber-400"></span>
+                <span id="syncBadgeText">Preview Data (Publish Sheet for Live Sync)</span>
+              </span>
+            </div>
+            <p class="text-xs text-slate-400">
+              Auto-calculated advanced analytics &middot; <span id="lastUpdatedLabel">Loaded preview fallback</span>
+            </p>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex items-center gap-2">
+          <button id="refreshBtn" type="button" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-surface-800 px-3 py-2 text-xs font-semibold text-slate-200 transition hover:border-sky-500/50 hover:bg-surface-700 active:scale-[0.98]">
+            <svg id="refreshIcon" class="h-3.5 w-3.5 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path>
+              <path d="M21 3v5h-5"></path>
+            </svg>
+            Refresh
+          </button>
+          <button id="settingsBtn" type="button" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-surface-800 px-3 py-2 text-xs font-semibold text-slate-200 transition hover:border-slate-500 hover:bg-surface-700 active:scale-[0.98]">
+            <svg class="h-3.5 w-3.5 text-slate-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+            Settings / Sheet URL
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="mx-auto max-w-[1600px] px-4 py-6 sm:px-6 lg:px-8">
+
+    <!-- TEAM SUMMARY STRIP -->
+    <section id="teamSummary" class="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6"></section>
+
+    <!-- CONTROLS ROW: TABS + POSITION FILTER PILLS -->
+    <section class="mb-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+      <!-- Navigation Tabs -->
+      <div class="inline-flex w-full rounded-xl border border-slate-800 bg-surface-900 p-1 sm:w-auto" role="tablist">
+        <button data-tab="cards" class="tab-btn flex-1 rounded-lg bg-sky-500 px-4 py-2 text-sm font-semibold text-white shadow-sm transition sm:flex-none">
+          Player Cards
+        </button>
+        <button data-tab="leaderboard" class="tab-btn flex-1 rounded-lg px-4 py-2 text-sm font-semibold text-slate-400 transition hover:text-white sm:flex-none">
+          Leaderboard Table
+        </button>
+        <button data-tab="gamelog" class="tab-btn flex-1 rounded-lg px-4 py-2 text-sm font-semibold text-slate-400 transition hover:text-white sm:flex-none">
+          Game Log
+        </button>
+      </div>
+
+      <!-- Position Filter Pills -->
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="mr-1 text-xs font-semibold uppercase tracking-wider text-slate-500">Position:</span>
+        <div id="posFilterGroup" class="flex flex-wrap gap-1.5">
+          <button data-pos="All" class="pos-pill rounded-full border border-sky-500/50 bg-sky-500/20 px-3.5 py-1.5 text-xs font-bold text-sky-300 transition">All</button>
+          <button data-pos="PG" class="pos-pill rounded-full border border-slate-700/80 bg-surface-850 px-3.5 py-1.5 text-xs font-semibold text-slate-400 transition hover:border-slate-500 hover:text-white">PG</button>
+          <button data-pos="SG" class="pos-pill rounded-full border border-slate-700/80 bg-surface-850 px-3.5 py-1.5 text-xs font-semibold text-slate-400 transition hover:border-slate-500 hover:text-white">SG</button>
+          <button data-pos="SF" class="pos-pill rounded-full border border-slate-700/80 bg-surface-850 px-3.5 py-1.5 text-xs font-semibold text-slate-400 transition hover:border-slate-500 hover:text-white">SF</button>
+          <button data-pos="PF" class="pos-pill rounded-full border border-slate-700/80 bg-surface-850 px-3.5 py-1.5 text-xs font-semibold text-slate-400 transition hover:border-slate-500 hover:text-white">PF</button>
+          <button data-pos="C" class="pos-pill rounded-full border border-slate-700/80 bg-surface-850 px-3.5 py-1.5 text-xs font-semibold text-slate-400 transition hover:border-slate-500 hover:text-white">C</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 1: PLAYER CARDS -->
+    <section id="tab-cards" class="tab-panel">
+      <div id="playerCardsGrid" class="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3"></div>
+      <div id="cardsEmptyState" class="hidden rounded-2xl border border-dashed border-slate-700 bg-surface-900/60 p-12 text-center">
+        <p class="text-base font-semibold text-slate-200">No games found for this position</p>
+        <p class="mt-1 text-sm text-slate-400">Assign player positions in Column E of your Google Sheet, or switch back to <strong class="text-sky-400">All</strong>.</p>
+      </div>
+    </section>
+
+    <!-- TAB 2: LEADERBOARD TABLE -->
+    <section id="tab-leaderboard" class="tab-panel hidden">
+      <div class="overflow-hidden rounded-2xl border border-slate-800 bg-surface-900 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 px-4 py-3 sm:px-5">
+          <div>
+            <h2 class="text-sm font-bold text-white">Squad Leaderboard &amp; Advanced Splits</h2>
+            <p class="text-xs text-slate-400">Click any column header to sort &middot; Scroll horizontally for all 29 metrics</p>
+          </div>
+          <span id="leaderboardCount" class="rounded-md bg-surface-800 px-2.5 py-1 text-xs font-medium text-slate-300 tabular-nums">5 Players</span>
+        </div>
+        <div class="custom-scroll overflow-x-auto">
+          <table class="w-full border-collapse text-left text-xs tabular-nums">
+            <thead id="leaderboardHead" class="bg-surface-850 text-[11px] font-bold uppercase tracking-wider text-slate-400"></thead>
+            <tbody id="leaderboardBody" class="divide-y divide-slate-800/70"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: GAME LOG -->
+    <section id="tab-gamelog" class="tab-panel hidden">
+      <div id="gameLogList" class="space-y-4"></div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="mx-auto mt-8 max-w-[1600px] border-t border-slate-800/60 px-4 py-6 text-center text-xs text-slate-500 sm:px-6 lg:px-8">
+    NBA 2K27 Squad Stats &middot; Powered by automated Xbox OneDrive &rarr; Gemini &rarr; Google Sheets pipeline
+  </footer>
+
+  <!-- SETTINGS MODAL -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-lg rounded-2xl border border-slate-700 bg-surface-900 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 px-5 py-4">
+        <h3 class="text-base font-bold text-white">Sheet Data Source Settings</h3>
+        <button id="closeSettingsBtn" type="button" class="rounded-lg p-1.5 text-slate-400 transition hover:bg-surface-800 hover:text-white">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="space-y-4 p-5">
+        <div>
+          <label for="sheetUrlInput" class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-300">Google Sheet CSV URL</label>
+          <input id="sheetUrlInput" type="url" class="w-full rounded-xl border border-slate-700 bg-surface-950 px-3.5 py-2.5 text-xs text-slate-100 placeholder-slate-500 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20" placeholder="https://docs.google.com/spreadsheets/d/.../gviz/tq?tqx=out:csv&sheet=Sheet1" />
+          <p class="mt-2 text-xs leading-relaxed text-slate-400">
+            To enable live auto-population in Google Sheets, go to <strong class="text-slate-200">File &rarr; Share &rarr; Publish to web</strong>, choose <strong class="text-slate-200">Sheet1</strong> and <strong class="text-slate-200">Comma-separated values (.csv)</strong>, then paste the URL here (or keep the default gviz URL once published).
+          </p>
+        </div>
+
+        <label class="flex cursor-pointer items-center justify-between rounded-xl border border-slate-800 bg-surface-850 px-4 py-3">
+          <div>
+            <p class="text-sm font-semibold text-slate-200">Auto-refresh every 60 seconds</p>
+            <p class="text-xs text-slate-400">Silently checks your sheet for newly logged games</p>
+          </div>
+          <input id="autoRefreshToggle" type="checkbox" class="h-4 w-4 rounded border-slate-600 bg-surface-950 text-sky-500 focus:ring-sky-500" />
+        </label>
+
+        <div id="settingsFeedback" class="hidden rounded-lg px-3 py-2 text-xs font-medium"></div>
+      </div>
+      <div class="flex items-center justify-between border-t border-slate-800 px-5 py-3.5">
+        <button id="resetUrlBtn" type="button" class="text-xs font-semibold text-slate-400 transition hover:text-slate-200">Reset Default URL</button>
+        <div class="flex gap-2">
+          <button id="cancelSettingsBtn" type="button" class="rounded-lg border border-slate-700 px-3.5 py-2 text-xs font-semibold text-slate-300 transition hover:bg-surface-800">Cancel</button>
+          <button id="saveSettingsBtn" type="button" class="rounded-lg bg-sky-500 px-4 py-2 text-xs font-semibold text-white transition hover:bg-sky-400">Save &amp; Sync</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CONFIGURATION & PRELOADED FALLBACK DATA
+    // =========================================================================
+    const DEFAULT_CSV_URL =
+      'https://docs.google.com/spreadsheets/d/19-Ry9R9kupCFjpcdatUjLAJ4xs1IAOG-p2VmNX2b0dU/gviz/tq?tqx=out:csv&sheet=Sheet1';
+
+    const STORAGE_KEYS = {
+      csvUrl: 'nba2k27_csv_url',
+      autoRefresh: 'nba2k27_auto_refresh'
+    };
+
+    // Real initial Rec win preloaded as instant fallback
+    const PRELOADED_ROWS = [
+      {
+        date: '2026-12-17 19:12', mode: 'Rec', result: 'W', gamertag: 'OciN D Clown', pos: '',
+        grade: 'A+', pts: 23, reb: 11, oreb: 0, dreb: 11, ast: 13, stl: 3, blk: 0, tov: 1, pf: 0,
+        fgm: 10, fga: 12, tpm: 0, tpa: 0, ftm: 3, fta: 5
+      },
+      {
+        date: '2026-12-17 19:12', mode: 'Rec', result: 'W', gamertag: 'ROBB_50', pos: '',
+        grade: 'A', pts: 28, reb: 1, oreb: 0, dreb: 1, ast: 4, stl: 4, blk: 0, tov: 1, pf: 2,
+        fgm: 10, fga: 15, tpm: 6, tpa: 8, ftm: 2, fta: 2
+      },
+      {
+        date: '2026-12-17 19:12', mode: 'Rec', result: 'W', gamertag: 'TrapDaDon__', pos: '',
+        grade: 'B+', pts: 7, reb: 0, oreb: 0, dreb: 0, ast: 0, stl: 2, blk: 0, tov: 1, pf: 0,
+        fgm: 3, fga: 6, tpm: 1, tpa: 4, ftm: 0, fta: 0
+      },
+      {
+        date: '2026-12-17 19:12', mode: 'Rec', result: 'W', gamertag: 'KnockYoHeadoffFF6X', pos: '',
+        grade: 'A', pts: 27, reb: 2, oreb: 0, dreb: 2, ast: 4, stl: 0, blk: 1, tov: 0, pf: 0,
+        fgm: 10, fga: 17, tpm: 7, tpa: 13, ftm: 0, fta: 0
+      },
+      {
+        date: '2026-12-17 19:12', mode: 'Rec', result: 'W', gamertag: 'TRXLY-_-major', pos: '',
+        grade: 'B+', pts: 7, reb: 12, oreb: 0, dreb: 12, ast: 2, stl: 0, blk: 2, tov: 3, pf: 1,
+        fgm: 3, fga: 6, tpm: 1, tpa: 2, ftm: 0, fta: 2
+      }
+    ];
+
+    // Leaderboard column definitions (29 stats + Gamertag)
+    const LEADERBOARD_COLS = [
+      { key: 'gamertag', label: 'Player', fmt: 'text', align: 'left', sticky: true },
+      { key: 'gp', label: 'GP', fmt: 'int' },
+      { key: 'w', label: 'W', fmt: 'int' },
+      { key: 'l', label: 'L', fmt: 'int' },
+      { key: 'winPct', label: 'Win%', fmt: 'pct' },
+      { key: 'ppg', label: 'PPG', fmt: 'dec1' },
+      { key: 'rpg', label: 'RPG', fmt: 'dec1' },
+      { key: 'apg', label: 'APG', fmt: 'dec1' },
+      { key: 'spg', label: 'SPG', fmt: 'dec1' },
+      { key: 'bpg', label: 'BPG', fmt: 'dec1' },
+      { key: 'tovpg', label: 'TOV', fmt: 'dec1' },
+      { key: 'fgPct', label: 'FG%', fmt: 'pct' },
+      { key: 'tpPct', label: '3P%', fmt: 'pct' },
+      { key: 'ftPct', label: 'FT%', fmt: 'pct' },
+      { key: 'tsPct', label: 'TS%', fmt: 'pct' },
+      { key: 'efgPct', label: 'eFG%', fmt: 'pct' },
+      { key: 'twoPct', label: '2P%', fmt: 'pct' },
+      { key: 'tpar', label: '3PAr', fmt: 'pct' },
+      { key: 'usgPct', label: 'USG%', fmt: 'pct' },
+      { key: 'ptsShare', label: 'PTS%', fmt: 'pct' },
+      { key: 'astShare', label: 'AST%', fmt: 'pct' },
+      { key: 'rebShare', label: 'REB%', fmt: 'pct' },
+      { key: 'tovPct', label: 'TOV%', fmt: 'pct' },
+      { key: 'pps', label: 'PPS', fmt: 'dec2' },
+      { key: 'ptsCreated', label: 'PTS Created', fmt: 'dec1' },
+      { key: 'stocks', label: 'Stocks', fmt: 'dec1' },
+      { key: 'astTo', label: 'AST/TO', fmt: 'dec2' },
+      { key: 'gameScore', label: 'Game Score', fmt: 'dec1' },
+      { key: 'dd', label: 'DD', fmt: 'int' },
+      { key: 'td', label: 'TD', fmt: 'int' }
+    ];
+
+    // App state
+    let state = {
+      rawRows: PRELOADED_ROWS,
+      enrichedRows: [],
+      selectedPos: 'All',
+      activeTab: 'cards',
+      sortKey: 'gameScore',
+      sortDir: 'desc',
+      csvUrl: localStorage.getItem(STORAGE_KEYS.csvUrl) || DEFAULT_CSV_URL,
+      autoRefresh: localStorage.getItem(STORAGE_KEYS.autoRefresh) === 'true',
+      autoRefreshTimer: null
+    };
+
+    // =========================================================================
+    // CSV PARSING
+    // =========================================================================
+    function parseCSV(text) {
+      const rows = [];
+      let currentRow = [];
+      let currentVal = '';
+      let inQuotes = false;
+
+      for (let i = 0; i < text.length; i++) {
+        const char = text[i];
+        const nextChar = text[i + 1];
+
+        if (inQuotes) {
+          if (char === '"' && nextChar === '"') {
+            currentVal += '"';
+            i++;
+          } else if (char === '"') {
+            inQuotes = false;
+          } else {
+            currentVal += char;
+          }
+        } else {
+          if (char === '"') {
+            inQuotes = true;
+          } else if (char === ',') {
+            currentRow.push(currentVal.trim());
+            currentVal = '';
+          } else if (char === '\n' || (char === '\r' && nextChar === '\n')) {
+            currentRow.push(currentVal.trim());
+            if (currentRow.some((c) => c !== '')) rows.push(currentRow);
+            currentRow = [];
+            currentVal = '';
+            if (char === '\r') i++;
+          } else if (char === '\r') {
+            currentRow.push(currentVal.trim());
+            if (currentRow.some((c) => c !== '')) rows.push(currentRow);
+            currentRow = [];
+            currentVal = '';
+          } else {
+            currentVal += char;
+          }
+        }
+      }
+      if (currentVal !== '' || currentRow.length > 0) {
+        currentRow.push(currentVal.trim());
+        if (currentRow.some((c) => c !== '')) rows.push(currentRow);
+      }
+      return rows;
+    }
+
+    function toNum(v) {
+      const n = parseFloat(String(v || '').replace(/[^\d.-]/g, ''));
+      return Number.isFinite(n) ? n : 0;
+    }
+
+    function normalizeSheetRows(csvText) {
+      const table = parseCSV(csvText);
+      if (table.length < 2) return [];
+
+      const headers = table[0].map((h) => h.trim().toLowerCase());
+      const hasPosCol = headers.includes('pos') || headers.includes('position');
+
+      const getIdx = (names, fallback) => {
+        for (const n of names) {
+          const idx = headers.indexOf(n);
+          if (idx !== -1) return idx;
+        }
+        return fallback;
+      };
+
+      const offset = hasPosCol ? 1 : 0;
+      const idx = {
+        date: getIdx(['date', 'timestamp'], 0),
+        mode: getIdx(['mode'], 1),
+        result: getIdx(['result', 'w/l'], 2),
+        gamertag: getIdx(['gamertag', 'player', 'name'], 3),
+        pos: hasPosCol ? getIdx(['pos', 'position'], 4) : -1,
+        grade: getIdx(['grade', 'tg'], 4 + offset),
+        pts: getIdx(['pts', 'points'], 5 + offset),
+        reb: getIdx(['reb', 'rebounds'], 6 + offset),
+        oreb: getIdx(['oreb', 'orb'], 7 + offset),
+        dreb: getIdx(['dreb', 'drb'], 8 + offset),
+        ast: getIdx(['ast', 'assists'], 9 + offset),
+        stl: getIdx(['stl', 'steals'], 10 + offset),
+        blk: getIdx(['blk', 'blocks'], 11 + offset),
+        tov: getIdx(['tov', 'to', 'turnovers'], 12 + offset),
+        pf: getIdx(['pf', 'fouls'], 13 + offset),
+        fgm: getIdx(['fgm'], 14 + offset),
+        fga: getIdx(['fga'], 15 + offset),
+        tpm: getIdx(['3pm', 'tpm'], 16 + offset),
+        tpa: getIdx(['3pa', 'tpa'], 17 + offset),
+        ftm: getIdx(['ftm'], 18 + offset),
+        fta: getIdx(['fta'], 19 + offset)
+      };
+
+      const parsed = [];
+      for (let i = 1; i < table.length; i++) {
+        const r = table[i];
+        const gamertag = (r[idx.gamertag] || '').trim();
+        const date = (r[idx.date] || '').trim();
+        if (!gamertag || !date) continue;
+
+        parsed.push({
+          date,
+          mode: (r[idx.mode] || 'Rec').trim(),
+          result: (r[idx.result] || '').trim().toUpperCase(),
+          gamertag,
+          pos: idx.pos >= 0 ? (r[idx.pos] || '').trim().toUpperCase() : '',
+          grade: (r[idx.grade] || '').trim(),
+          pts: toNum(r[idx.pts]),
+          reb: toNum(r[idx.reb]),
+          oreb: toNum(r[idx.oreb]),
+          dreb: toNum(r[idx.dreb]),
+          ast: toNum(r[idx.ast]),
+          stl: toNum(r[idx.stl]),
+          blk: toNum(r[idx.blk]),
+          tov: toNum(r[idx.tov]),
+          pf: toNum(r[idx.pf]),
+          fgm: toNum(r[idx.fgm]),
+          fga: toNum(r[idx.fga]),
+          tpm: toNum(r[idx.tpm]),
+          tpa: toNum(r[idx.tpa]),
+          ftm: toNum(r[idx.ftm]),
+          fta: toNum(r[idx.fta])
+        });
+      }
+      return parsed;
+    }
+
+    // =========================================================================
+    // ADVANCED STAT CALCULATIONS (PER-GAME & PLAYER AGGREGATION)
+    // =========================================================================
+    function safeDiv(num, den) {
+      return den > 0 ? num / den : 0;
+    }
+
+    function enrichGameRows(rawRows) {
+      // Group totals by game Date timestamp for team-relative metrics
+      const teamTotals = {};
+      rawRows.forEach((r) => {
+        if (!teamTotals[r.date]) {
+          teamTotals[r.date] = { pts: 0, fgm: 0, fga: 0, fta: 0, reb: 0, tov: 0, possUsed: 0 };
+        }
+        const t = teamTotals[r.date];
+        t.pts += r.pts;
+        t.fgm += r.fgm;
+        t.fga += r.fga;
+        t.fta += r.fta;
+        t.reb += r.reb;
+        t.tov += r.tov;
+        t.possUsed += r.fga + 0.44 * r.fta + r.tov;
+      });
+
+      return rawRows.map((r) => {
+        const t = teamTotals[r.date];
+        const tsa = r.fga + 0.44 * r.fta;
+        const possUsed = tsa + r.tov;
+        const twoPM = Math.max(0, r.fgm - r.tpm);
+        const twoPA = Math.max(0, r.fga - r.tpa);
+
+        const tsPct = safeDiv(r.pts, 2 * tsa);
+        const efgPct = safeDiv(r.fgm + 0.5 * r.tpm, r.fga);
+        const astTo = r.tov > 0 ? r.ast / r.tov : r.ast;
+        const gameScore =
+          r.pts + 0.4 * r.fgm - 0.7 * r.fga - 0.4 * (r.fta - r.ftm) +
+          0.7 * r.oreb + 0.3 * r.dreb + r.stl + 0.7 * r.ast + 0.7 * r.blk - 0.4 * r.pf - r.tov;
+
+        const usgPct = safeDiv(possUsed, t.possUsed);
+        const ptsShare = safeDiv(r.pts, t.pts);
+        const astShare = safeDiv(r.ast, t.fgm);
+        const rebShare = safeDiv(r.reb, t.reb);
+        const ptsCreated = r.pts + r.ast * 2.2;
+        const tpar = safeDiv(r.tpa, r.fga);
+        const tovPct = safeDiv(r.tov, possUsed);
+        const pps = safeDiv(r.pts, tsa);
+        const twoPct = twoPA > 0 ? twoPM / twoPA : null;
+        const stocks = r.stl + r.blk;
+
+        const doubleDigitCats = [r.pts, r.reb, r.ast, r.stl, r.blk].filter((v) => v >= 10).length;
+        const dd = doubleDigitCats >= 2 ? 1 : 0;
+        const td = doubleDigitCats >= 3 ? 1 : 0;
+        const ddTdFlag = td ? 'TD' : dd ? 'DD' : '';
+
+        return {
+          ...r,
+          twoPM, twoPA, tsa, possUsed,
+          tsPct, efgPct, astTo, gameScore,
+          usgPct, ptsShare, astShare, rebShare,
+          ptsCreated, tpar, tovPct, pps, twoPct, stocks,
+          dd, td, ddTdFlag,
+          teamTotals: t
+        };
+      });
+    }
+
+    function aggregatePlayers(rows) {
+      const map = new Map();
+      rows.forEach((r) => {
+        if (!map.has(r.gamertag)) {
+          map.set(r.gamertag, {
+            gamertag: r.gamertag,
+            positions: new Set(),
+            gp: 0, w: 0, l: 0,
+            pts: 0, reb: 0, ast: 0, stl: 0, blk: 0, tov: 0,
+            fgm: 0, fga: 0, tpm: 0, tpa: 0, ftm: 0, fta: 0,
+            twoPM: 0, twoPA: 0, tsa: 0, possUsed: 0,
+            teamPts: 0, teamFgm: 0, teamReb: 0, teamPossUsed: 0,
+            gameScoreSum: 0, ptsCreatedSum: 0, stocksSum: 0,
+            dd: 0, td: 0, lastGrade: r.grade
+          });
+        }
+        const p = map.get(r.gamertag);
+        if (r.pos) p.positions.add(r.pos);
+        p.gp += 1;
+        if (r.result === 'W') p.w += 1;
+        else if (r.result === 'L') p.l += 1;
+        p.pts += r.pts;
+        p.reb += r.reb;
+        p.ast += r.ast;
+        p.stl += r.stl;
+        p.blk += r.blk;
+        p.tov += r.tov;
+        p.fgm += r.fgm;
+        p.fga += r.fga;
+        p.tpm += r.tpm;
+        p.tpa += r.tpa;
+        p.ftm += r.ftm;
+        p.fta += r.fta;
+        p.twoPM += r.twoPM;
+        p.twoPA += r.twoPA;
+        p.tsa += r.tsa;
+        p.possUsed += r.possUsed;
+        p.teamPts += r.teamTotals.pts;
+        p.teamFgm += r.teamTotals.fgm;
+        p.teamReb += r.teamTotals.reb;
+        p.teamPossUsed += r.teamTotals.possUsed;
+        p.gameScoreSum += r.gameScore;
+        p.ptsCreatedSum += r.ptsCreated;
+        p.stocksSum += r.stocks;
+        p.dd += r.dd;
+        p.td += r.td;
+      });
+
+      return Array.from(map.values()).map((p) => ({
+        gamertag: p.gamertag,
+        positions: Array.from(p.positions),
+        gp: p.gp,
+        w: p.w,
+        l: p.l,
+        winPct: safeDiv(p.w, p.gp),
+        ppg: safeDiv(p.pts, p.gp),
+        rpg: safeDiv(p.reb, p.gp),
+        apg: safeDiv(p.ast, p.gp),
+        spg: safeDiv(p.stl, p.gp),
+        bpg: safeDiv(p.blk, p.gp),
+        tovpg: safeDiv(p.tov, p.gp),
+        fgPct: safeDiv(p.fgm, p.fga),
+        tpPct: p.tpa > 0 ? p.tpm / p.tpa : null,
+        ftPct: p.fta > 0 ? p.ftm / p.fta : null,
+        tsPct: safeDiv(p.pts, 2 * p.tsa),
+        efgPct: safeDiv(p.fgm + 0.5 * p.tpm, p.fga),
+        twoPct: p.twoPA > 0 ? p.twoPM / p.twoPA : null,
+        tpar: safeDiv(p.tpa, p.fga),
+        usgPct: safeDiv(p.possUsed, p.teamPossUsed),
+        ptsShare: safeDiv(p.pts, p.teamPts),
+        astShare: safeDiv(p.ast, p.teamFgm),
+        rebShare: safeDiv(p.reb, p.teamReb),
+        tovPct: safeDiv(p.tov, p.possUsed),
+        pps: safeDiv(p.pts, p.tsa),
+        ptsCreated: safeDiv(p.ptsCreatedSum, p.gp),
+        stocks: safeDiv(p.stocksSum, p.gp),
+        astTo: p.tov > 0 ? p.ast / p.tov : p.ast,
+        gameScore: safeDiv(p.gameScoreSum, p.gp),
+        dd: p.dd,
+        td: p.td,
+        lastGrade: p.lastGrade
+      }));
+    }
+
+    // =========================================================================
+    // FORMATTING HELPERS
+    // =========================================================================
+    function fmtVal(val, type) {
+      if (val === null || val === undefined || Number.isNaN(val)) return '—';
+      if (type === 'pct') return (val * 100).toFixed(1) + '%';
+      if (type === 'dec1') return val.toFixed(1);
+      if (type === 'dec2') return val.toFixed(2);
+      if (type === 'int') return Math.round(val).toString();
+      return String(val);
+    }
+
+    function gradeBadgeClass(grade) {
+      if (!grade) return 'border-slate-700 bg-slate-800 text-slate-300';
+      if (grade.startsWith('A')) return 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300';
+      if (grade.startsWith('B')) return 'border-sky-500/40 bg-sky-500/15 text-sky-300';
+      if (grade.startsWith('C')) return 'border-amber-500/40 bg-amber-500/15 text-amber-300';
+      return 'border-rose-500/40 bg-rose-500/15 text-rose-300';
+    }
+
+    // =========================================================================
+    // RENDERING
+    // =========================================================================
+    function getFilteredRows() {
+      if (state.selectedPos === 'All') return state.enrichedRows;
+      return state.enrichedRows.filter((r) => r.pos === state.selectedPos);
+    }
+
+    function renderTeamSummary(filteredRows) {
+      const container = document.getElementById('teamSummary');
+      const uniqueGames = new Map();
+      let totalPts = 0, totalAst = 0, totalReb = 0, totalFgm = 0, totalFga = 0, totalTpm = 0, totalFta = 0, totalTsa = 0;
+
+      filteredRows.forEach((r) => {
+        if (!uniqueGames.has(r.date)) uniqueGames.set(r.date, r.result);
+        totalPts += r.pts;
+        totalAst += r.ast;
+        totalReb += r.reb;
+        totalFgm += r.fgm;
+        totalFga += r.fga;
+        totalTpm += r.tpm;
+        totalFta += r.fta;
+        totalTsa += r.tsa;
+      });
+
+      const gamesCount = uniqueGames.size;
+      const wins = Array.from(uniqueGames.values()).filter((res) => res === 'W').length;
+      const losses = Array.from(uniqueGames.values()).filter((res) => res === 'L').length;
+      const teamTs = safeDiv(totalPts, 2 * totalTsa);
+      const teamEfg = safeDiv(totalFgm + 0.5 * totalTpm, totalFga);
+
+      const stats = [
+        { label: 'Games Logged', value: gamesCount, sub: state.selectedPos === 'All' ? 'All positions' : `Pos: ${state.selectedPos}` },
+        { label: 'Team Record', value: `${wins}-${losses}`, sub: `${fmtVal(safeDiv(wins, gamesCount), 'pct')} Win%` },
+        { label: 'Team PPG', value: gamesCount ? (totalPts / gamesCount).toFixed(1) : '—', sub: `${totalPts} total pts` },
+        { label: 'Team APG', value: gamesCount ? (totalAst / gamesCount).toFixed(1) : '—', sub: `${totalAst} total ast` },
+        { label: 'Team TS%', value: gamesCount ? fmtVal(teamTs, 'pct') : '—', sub: 'True Shooting' },
+        { label: 'Team eFG%', value: gamesCount ? fmtVal(teamEfg, 'pct') : '—', sub: 'Effective FG%' }
+      ];
+
+      container.innerHTML = stats.map((s) => `
+        <div class="rounded-xl border border-slate-800/80 bg-surface-900 p-3.5 shadow-sm">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">${s.label}</p>
+          <p class="mt-1 text-xl font-extrabold text-white tabular-nums">${s.value}</p>
+          <p class="mt-0.5 text-[11px] text-slate-500">${s.sub}</p>
+        </div>
+      `).join('');
+    }
+
+    function renderPlayerCards(players) {
+      const grid = document.getElementById('playerCardsGrid');
+      const empty = document.getElementById('cardsEmptyState');
+
+      if (!players.length) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      const sorted = [...players].sort((a, b) => b.gameScore - a.gameScore);
+
+      grid.innerHTML = sorted.map((p) => {
+        const posLabel = p.positions.length ? p.positions.join('/') : 'Unassigned';
+        const tdBadge = p.td > 0 ? `<span class="rounded-md border border-amber-400/40 bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold text-amber-300">TD &times;${p.td}</span>` : '';
+        const ddBadge = p.dd > 0 ? `<span class="rounded-md border border-sky-400/40 bg-sky-500/15 px-2 py-0.5 text-[10px] font-bold text-sky-300">DD &times;${p.dd}</span>` : '';
+
+        return `
+          <article class="flex flex-col rounded-2xl border border-slate-800 bg-surface-900 p-5 shadow-lg transition hover:border-slate-700">
+            <!-- Header -->
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <h3 class="text-lg font-extrabold tracking-tight text-white">${p.gamertag}</h3>
+                  ${tdBadge}${ddBadge}
+                </div>
+                <div class="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-400 tabular-nums">
+                  <span class="rounded bg-surface-800 px-1.5 py-0.5 font-semibold text-slate-300">${posLabel}</span>
+                  <span>${p.gp} GP</span>
+                  <span>&middot;</span>
+                  <span class="font-semibold text-emerald-400">${p.w}-${p.l}</span>
+                  <span>(${fmtVal(p.winPct, 'pct')})</span>
+                </div>
+              </div>
+              <div class="text-right">
+                <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-500">GmSc</span>
+                <span class="text-xl font-extrabold text-sky-400 tabular-nums">${fmtVal(p.gameScore, 'dec1')}</span>
+              </div>
+            </div>
+
+            <!-- Traditional Box Averages -->
+            <div class="mt-4 grid grid-cols-5 gap-2 rounded-xl border border-slate-800/80 bg-surface-950/70 p-3 text-center tabular-nums">
+              <div>
+                <span class="block text-[10px] font-semibold uppercase text-slate-500">PPG</span>
+                <span class="text-base font-bold text-white">${fmtVal(p.ppg, 'dec1')}</span>
+              </div>
+              <div>
+                <span class="block text-[10px] font-semibold uppercase text-slate-500">RPG</span>
+                <span class="text-base font-bold text-white">${fmtVal(p.rpg, 'dec1')}</span>
+              </div>
+              <div>
+                <span class="block text-[10px] font-semibold uppercase text-slate-500">APG</span>
+                <span class="text-base font-bold text-white">${fmtVal(p.apg, 'dec1')}</span>
+              </div>
+              <div>
+                <span class="block text-[10px] font-semibold uppercase text-slate-500">SPG</span>
+                <span class="text-base font-bold text-white">${fmtVal(p.spg, 'dec1')}</span>
+              </div>
+              <div>
+                <span class="block text-[10px] font-semibold uppercase text-slate-500">BPG</span>
+                <span class="text-base font-bold text-white">${fmtVal(p.bpg, 'dec1')}</span>
+              </div>
+            </div>
+
+            <!-- Shooting Splits -->
+            <div class="mt-4">
+              <p class="mb-2 text-[10px] font-bold uppercase tracking-wider text-slate-500">Shooting Splits</p>
+              <div class="grid grid-cols-4 gap-y-2.5 gap-x-2 text-xs tabular-nums sm:grid-cols-7">
+                <div><span class="block text-[10px] text-slate-400">FG%</span><span class="font-semibold text-slate-100">${fmtVal(p.fgPct, 'pct')}</span></div>
+                <div><span class="block text-[10px] text-slate-400">3P%</span><span class="font-semibold text-slate-100">${fmtVal(p.tpPct, 'pct')}</span></div>
+                <div><span class="block text-[10px] text-slate-400">FT%</span><span class="font-semibold text-slate-100">${fmtVal(p.ftPct, 'pct')}</span></div>
+                <div><span class="block text-[10px] text-slate-400">TS%</span><span class="font-bold text-sky-300">${fmtVal(p.tsPct, 'pct')}</span></div>
+                <div><span class="block text-[10px] text-slate-400">eFG%</span><span class="font-semibold text-slate-100">${fmtVal(p.efgPct, 'pct')}</span></div>
+                <div><span class="block text-[10px] text-slate-400">2P%</span><span class="font-semibold text-slate-100">${fmtVal(p.twoPct, 'pct')}</span></div>
+                <div><span class="block text-[10px] text-slate-400">3PAr</span><span class="font-semibold text-slate-100">${fmtVal(p.tpar, 'pct')}</span></div>
+              </div>
+            </div>
+
+            <!-- Team Share & Efficiency -->
+            <div class="mt-4 border-t border-slate-800/80 pt-3.5">
+              <p class="mb-2 text-[10px] font-bold uppercase tracking-wider text-slate-500">Team Share &amp; Efficiency</p>
+              <div class="grid grid-cols-3 gap-2 text-xs tabular-nums sm:grid-cols-5">
+                <div class="rounded-lg bg-surface-850 px-2.5 py-1.5">
+                  <span class="block text-[10px] text-slate-400">USG%</span>
+                  <span class="font-bold text-amber-300">${fmtVal(p.usgPct, 'pct')}</span>
+                </div>
+                <div class="rounded-lg bg-surface-850 px-2.5 py-1.5">
+                  <span class="block text-[10px] text-slate-400">PTS%</span>
+                  <span class="font-semibold text-slate-100">${fmtVal(p.ptsShare, 'pct')}</span>
+                </div>
+                <div class="rounded-lg bg-surface-850 px-2.5 py-1.5">
+                  <span class="block text-[10px] text-slate-400">AST%</span>
+                  <span class="font-semibold text-slate-100">${fmtVal(p.astShare, 'pct')}</span>
+                </div>
+                <div class="rounded-lg bg-surface-850 px-2.5 py-1.5">
+                  <span class="block text-[10px] text-slate-400">REB%</span>
+                  <span class="font-semibold text-slate-100">${fmtVal(p.rebShare, 'pct')}</span>
+                </div>
+                <div class="rounded-lg bg-surface-850 px-2.5 py-1.5">
+                  <span class="block text-[10px] text-slate-400">TOV%</span>
+                  <span class="font-semibold text-slate-100">${fmtVal(p.tovPct, 'pct')}</span>
+                </div>
+                <div class="rounded-lg bg-surface-850 px-2.5 py-1.5">
+                  <span class="block text-[10px] text-slate-400">PPS</span>
+                  <span class="font-semibold text-slate-100">${fmtVal(p.pps, 'dec2')}</span>
+                </div>
+                <div class="rounded-lg bg-surface-850 px-2.5 py-1.5">
+                  <span class="block text-[10px] text-slate-400">AST/TO</span>
+                  <span class="font-semibold text-slate-100">${fmtVal(p.astTo, 'dec2')}</span>
+                </div>
+                <div class="rounded-lg bg-surface-850 px-2.5 py-1.5">
+                  <span class="block text-[10px] text-slate-400">PTS Cr.</span>
+                  <span class="font-semibold text-slate-100">${fmtVal(p.ptsCreated, 'dec1')}</span>
+                </div>
+                <div class="rounded-lg bg-surface-850 px-2.5 py-1.5">
+                  <span class="block text-[10px] text-slate-400">Stocks</span>
+                  <span class="font-semibold text-slate-100">${fmtVal(p.stocks, 'dec1')}</span>
+                </div>
+                <div class="rounded-lg bg-surface-850 px-2.5 py-1.5">
+                  <span class="block text-[10px] text-slate-400">TOV</span>
+                  <span class="font-semibold text-slate-100">${fmtVal(p.tovpg, 'dec1')}</span>
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderLeaderboard(players) {
+      const head = document.getElementById('leaderboardHead');
+      const body = document.getElementById('leaderboardBody');
+      const count = document.getElementById('leaderboardCount');
+      count.textContent = `${players.length} Player${players.length === 1 ? '' : 's'}`;
+
+      head.innerHTML = `<tr>` + LEADERBOARD_COLS.map((c) => {
+        const isSorted = state.sortKey === c.key;
+        const arrow = isSorted ? (state.sortDir === 'asc' ? ' ▲' : ' ▼') : '';
+        const stickyClass = c.sticky ? 'sticky left-0 z-20 bg-surface-850 sticky-col-shadow' : '';
+        const alignClass = c.align === 'left' ? 'text-left' : 'text-right';
+        return `
+          <th data-sort="${c.key}" class="cursor-pointer select-none whitespace-nowrap px-3.5 py-3 transition hover:text-white ${stickyClass} ${alignClass} ${isSorted ? 'text-sky-400' : ''}">
+            ${c.label}${arrow}
+          </th>
+        `;
+      }).join('') + `</tr>`;
+
+      const sorted = [...players].sort((a, b) => {
+        const av = a[state.sortKey];
+        const bv = b[state.sortKey];
+        if (state.sortKey === 'gamertag') {
+          return state.sortDir === 'asc' ? av.localeCompare(bv) : bv.localeCompare(av);
+        }
+        const aNum = av === null || av === undefined ? -9999 : av;
+        const bNum = bv === null || bv === undefined ? -9999 : bv;
+        return state.sortDir === 'asc' ? aNum - bNum : bNum - aNum;
+      });
+
+      if (!sorted.length) {
+        body.innerHTML = `<tr><td colspan="${LEADERBOARD_COLS.length}" class="px-6 py-10 text-center text-sm text-slate-400">No players match the selected position filter.</td></tr>`;
+        return;
+      }
+
+      body.innerHTML = sorted.map((p) => `
+        <tr class="group transition hover:bg-surface-800/60">
+          ${LEADERBOARD_COLS.map((c) => {
+            const stickyClass = c.sticky ? 'sticky left-0 z-10 bg-surface-900 font-bold text-white sticky-col-shadow group-hover:bg-surface-800' : 'text-slate-200';
+            const alignClass = c.align === 'left' ? 'text-left' : 'text-right';
+            const highlight = c.key === 'gameScore' ? 'font-bold text-sky-400' : c.key === 'tsPct' ? 'font-semibold text-sky-300' : '';
+            return `<td class="whitespace-nowrap px-3.5 py-2.5 ${stickyClass} ${alignClass} ${highlight}">${fmtVal(p[c.key], c.fmt)}</td>`;
+          }).join('')}
+        </tr>
+      `).join('');
+
+      head.querySelectorAll('th[data-sort]').forEach((th) => {
+        th.addEventListener('click', () => {
+          const key = th.getAttribute('data-sort');
+          if (state.sortKey === key) {
+            state.sortDir = state.sortDir === 'desc' ? 'asc' : 'desc';
+          } else {
+            state.sortKey = key;
+            state.sortDir = key === 'gamertag' ? 'asc' : 'desc';
+          }
+          renderLeaderboard(players);
+        });
+      });
+    }
+
+    function renderGameLog(filteredRows) {
+      const container = document.getElementById('gameLogList');
+      if (!filteredRows.length) {
+        container.innerHTML = `<div class="rounded-2xl border border-dashed border-slate-700 bg-surface-900/60 p-12 text-center text-sm text-slate-400">No games found for this position filter.</div>`;
+        return;
+      }
+
+      const gamesMap = new Map();
+      filteredRows.forEach((r) => {
+        if (!gamesMap.has(r.date)) gamesMap.set(r.date, []);
+        gamesMap.get(r.date).push(r);
+      });
+
+      const games = Array.from(gamesMap.entries()).sort((a, b) => b[0].localeCompare(a[0]));
+
+      container.innerHTML = games.map(([date, players], idx) => {
+        const mode = players[0].mode || 'Rec';
+        const result = players[0].result || '?';
+        const teamPts = players.reduce((sum, p) => sum + p.pts, 0);
+        const resClass = result === 'W'
+          ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
+          : result === 'L'
+            ? 'border-rose-500/40 bg-rose-500/15 text-rose-300'
+            : 'border-slate-600 bg-slate-800 text-slate-300';
+
+        return `
+          <details class="group overflow-hidden rounded-2xl border border-slate-800 bg-surface-900 shadow-lg" ${idx === 0 ? 'open' : ''}>
+            <summary class="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3 px-5 py-4 transition hover:bg-surface-850">
+              <div class="flex flex-wrap items-center gap-3">
+                <span class="rounded-lg border px-2.5 py-1 text-xs font-extrabold ${resClass}">${result}</span>
+                <div>
+                  <p class="text-sm font-bold text-white">${mode} &middot; <span class="tabular-nums">${teamPts} PTS</span></p>
+                  <p class="text-xs text-slate-400 tabular-nums">${date} &middot; ${players.length} teammate${players.length === 1 ? '' : 's'}</p>
+                </div>
+              </div>
+              <svg class="h-4 w-4 text-slate-400 transition-transform group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <div class="custom-scroll overflow-x-auto border-t border-slate-800">
+              <table class="w-full border-collapse text-left text-xs tabular-nums">
+                <thead class="bg-surface-850 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                  <tr>
+                    <th class="sticky left-0 z-10 bg-surface-850 px-4 py-2.5 whitespace-nowrap">Player</th>
+                    <th class="px-3 py-2.5 whitespace-nowrap text-center">POS</th>
+                    <th class="px-3 py-2.5 whitespace-nowrap text-center">Grade</th>
+                    <th class="px-3 py-2.5 whitespace-nowrap text-right">PTS</th>
+                    <th class="px-3 py-2.5 whitespace-nowrap text-right">REB</th>
+                    <th class="px-3 py-2.5 whitespace-nowrap text-right">AST</th>
+                    <th class="px-3 py-2.5 whitespace-nowrap text-right">STL</th>
+                    <th class="px-3 py-2.5 whitespace-nowrap text-right">BLK</th>
+                    <th class="px-3 py-2.5 whitespace-nowrap text-right">TOV</th>
+                    <th class="px-3 py-2.5 whitespace-nowrap text-right">FG</th>
+                    <th class="px-3 py-2.5 whitespace-nowrap text-right">3PT</th>
+                    <th class="px-3 py-2.5 whitespace-nowrap text-right">FT</th>
+                    <th class="px-3 py-2.5 whitespace-nowrap text-right">TS%</th>
+                    <th class="px-3 py-2.5 whitespace-nowrap text-right">USG%</th>
+                    <th class="px-3 py-2.5 whitespace-nowrap text-right">GmSc</th>
+                    <th class="px-3 py-2.5 whitespace-nowrap text-center">Flag</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800/70">
+                  ${players.map((p) => `
+                    <tr class="hover:bg-surface-800/50">
+                      <td class="sticky left-0 z-10 bg-surface-900 px-4 py-2.5 font-bold text-white whitespace-nowrap">${p.gamertag}</td>
+                      <td class="px-3 py-2.5 text-center text-slate-400 whitespace-nowrap">${p.pos || '—'}</td>
+                      <td class="px-3 py-2.5 text-center whitespace-nowrap">
+                        <span class="rounded border px-1.5 py-0.5 text-[10px] font-bold ${gradeBadgeClass(p.grade)}">${p.grade || '—'}</span>
+                      </td>
+                      <td class="px-3 py-2.5 text-right font-bold text-white">${p.pts}</td>
+                      <td class="px-3 py-2.5 text-right text-slate-200">${p.reb}</td>
+                      <td class="px-3 py-2.5 text-right text-slate-200">${p.ast}</td>
+                      <td class="px-3 py-2.5 text-right text-slate-200">${p.stl}</td>
+                      <td class="px-3 py-2.5 text-right text-slate-200">${p.blk}</td>
+                      <td class="px-3 py-2.5 text-right text-slate-200">${p.tov}</td>
+                      <td class="px-3 py-2.5 text-right text-slate-300 whitespace-nowrap">${p.fgm}/${p.fga}</td>
+                      <td class="px-3 py-2.5 text-right text-slate-300 whitespace-nowrap">${p.tpm}/${p.tpa}</td>
+                      <td class="px-3 py-2.5 text-right text-slate-300 whitespace-nowrap">${p.ftm}/${p.fta}</td>
+                      <td class="px-3 py-2.5 text-right font-semibold text-sky-300">${fmtVal(p.tsPct, 'pct')}</td>
+                      <td class="px-3 py-2.5 text-right font-semibold text-amber-300">${fmtVal(p.usgPct, 'pct')}</td>
+                      <td class="px-3 py-2.5 text-right font-bold text-sky-400">${fmtVal(p.gameScore, 'dec1')}</td>
+                      <td class="px-3 py-2.5 text-center">
+                        ${p.ddTdFlag ? `<span class="rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-bold text-amber-300">${p.ddTdFlag}</span>` : '<span class="text-slate-600">—</span>'}
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </details>
+        `;
+      }).join('');
+    }
+
+    function renderAll() {
+      state.enrichedRows = enrichGameRows(state.rawRows);
+      const filteredRows = getFilteredRows();
+      const players = aggregatePlayers(filteredRows);
+
+      renderTeamSummary(filteredRows);
+      renderPlayerCards(players);
+      renderLeaderboard(players);
+      renderGameLog(filteredRows);
+    }
+
+    // =========================================================================
+    // LIVE GOOGLE SHEET SYNC
+    // =========================================================================
+    function updateSyncBadge(mode, text) {
+      const badge = document.getElementById('syncBadge');
+      const dot = badge.querySelector('span');
+      const label = document.getElementById('syncBadgeText');
+      label.textContent = text;
+
+      badge.className = 'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium';
+      if (mode === 'live') {
+        badge.classList.add('border-emerald-500/30', 'bg-emerald-500/10', 'text-emerald-300');
+        dot.className = 'h-1.5 w-1.5 rounded-full bg-emerald-400';
+      } else if (mode === 'loading') {
+        badge.classList.add('border-sky-500/30', 'bg-sky-500/10', 'text-sky-300');
+        dot.className = 'h-1.5 w-1.5 animate-pulse rounded-full bg-sky-400';
+      } else {
+        badge.classList.add('border-amber-500/30', 'bg-amber-500/10', 'text-amber-300');
+        dot.className = 'h-1.5 w-1.5 rounded-full bg-amber-400';
+      }
+    }
+
+    async function fetchSheetData() {
+      const refreshIcon = document.getElementById('refreshIcon');
+      refreshIcon.classList.add('animate-spin');
+      updateSyncBadge('loading', 'Syncing with Google Sheet...');
+
+      try {
+        const res = await fetch(state.csvUrl, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const csvText = await res.text();
+        if (csvText.trim().startsWith('<!DOCTYPE html')) {
+          throw new Error('Sheet is not published as CSV yet');
+        }
+        const parsed = normalizeSheetRows(csvText);
+        if (!parsed.length) throw new Error('No game rows found in CSV');
+
+        state.rawRows = parsed;
+        updateSyncBadge('live', 'Live from Google Sheet');
+        document.getElementById('lastUpdatedLabel').textContent =
+          `Synced ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+        renderAll();
+        return true;
+      } catch (err) {
+        updateSyncBadge('fallback', 'Preview Data (Publish Sheet for Live Sync)');
+        document.getElementById('lastUpdatedLabel').textContent = 'Using preloaded Rec game fallback';
+        renderAll();
+        return false;
+      } finally {
+        refreshIcon.classList.remove('animate-spin');
+      }
+    }
+
+    function configureAutoRefresh() {
+      if (state.autoRefreshTimer) {
+        clearInterval(state.autoRefreshTimer);
+        state.autoRefreshTimer = null;
+      }
+      if (state.autoRefresh) {
+        state.autoRefreshTimer = setInterval(fetchSheetData, 60000);
+      }
+    }
+
+    // =========================================================================
+    // EVENT WIRING
+    // =========================================================================
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-tab');
+        state.activeTab = target;
+
+        document.querySelectorAll('.tab-btn').forEach((b) => {
+          b.className = b === btn
+            ? 'tab-btn flex-1 rounded-lg bg-sky-500 px-4 py-2 text-sm font-semibold text-white shadow-sm transition sm:flex-none'
+            : 'tab-btn flex-1 rounded-lg px-4 py-2 text-sm font-semibold text-slate-400 transition hover:text-white sm:flex-none';
+        });
+
+        document.querySelectorAll('.tab-panel').forEach((panel) => {
+          panel.classList.toggle('hidden', panel.id !== `tab-${target}`);
+        });
+      });
+    });
+
+    document.querySelectorAll('.pos-pill').forEach((pill) => {
+      pill.addEventListener('click', () => {
+        state.selectedPos = pill.getAttribute('data-pos');
+        document.querySelectorAll('.pos-pill').forEach((p) => {
+          p.className = p === pill
+            ? 'pos-pill rounded-full border border-sky-500/50 bg-sky-500/20 px-3.5 py-1.5 text-xs font-bold text-sky-300 transition'
+            : 'pos-pill rounded-full border border-slate-700/80 bg-surface-850 px-3.5 py-1.5 text-xs font-semibold text-slate-400 transition hover:border-slate-500 hover:text-white';
+        });
+        renderAll();
+      });
+    });
+
+    document.getElementById('refreshBtn').addEventListener('click', fetchSheetData);
+
+    // Settings Modal
+    const modal = document.getElementById('settingsModal');
+    const sheetUrlInput = document.getElementById('sheetUrlInput');
+    const autoRefreshToggle = document.getElementById('autoRefreshToggle');
+    const feedback = document.getElementById('settingsFeedback');
+
+    function openModal() {
+      sheetUrlInput.value = state.csvUrl;
+      autoRefreshToggle.checked = state.autoRefresh;
+      feedback.classList.add('hidden');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModal() {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.getElementById('settingsBtn').addEventListener('click', openModal);
+    document.getElementById('closeSettingsBtn').addEventListener('click', closeModal);
+    document.getElementById('cancelSettingsBtn').addEventListener('click', closeModal);
+    document.getElementById('resetUrlBtn').addEventListener('click', () => {
+      sheetUrlInput.value = DEFAULT_CSV_URL;
+    });
+
+    document.getElementById('saveSettingsBtn').addEventListener('click', async () => {
+      const url = sheetUrlInput.value.trim();
+      if (!url) {
+        feedback.textContent = 'Please enter a valid Google Sheet CSV URL.';
+        feedback.className = 'rounded-lg bg-rose-500/15 px-3 py-2 text-xs font-medium text-rose-300';
+        return;
+      }
+      state.csvUrl = url;
+      state.autoRefresh = autoRefreshToggle.checked;
+      localStorage.setItem(STORAGE_KEYS.csvUrl, state.csvUrl);
+      localStorage.setItem(STORAGE_KEYS.autoRefresh, String(state.autoRefresh));
+      configureAutoRefresh();
+
+      feedback.textContent = 'Testing connection...';
+      feedback.className = 'rounded-lg bg-sky-500/15 px-3 py-2 text-xs font-medium text-sky-300';
+      const ok = await fetchSheetData();
+      if (ok) {
+        closeModal();
+      } else {
+        feedback.textContent = 'Could not fetch live CSV yet. Make sure the sheet is published to web as CSV. Showing preview fallback.';
+        feedback.className = 'rounded-lg bg-amber-500/15 px-3 py-2 text-xs font-medium text-amber-300';
+      }
+    });
+
+    // Close modal on backdrop click
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+
+    // Initial boot: render instant preview fallback, then try live fetch
+    renderAll();
+    configureAutoRefresh();
+    fetchSheetData();
+  </script>
+</body>
+</html>
