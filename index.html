@@ -83,7 +83,7 @@
               </span>
             </div>
             <p class="text-xs text-slate-400">
-              Auto-calculated advanced analytics &middot; <span id="lastUpdatedLabel">Loaded preview fallback</span>
+              Auto-calculated advanced analytics &amp; matchup defense &middot; <span id="lastUpdatedLabel">Loaded preview fallback</span>
             </p>
           </div>
         </div>
@@ -159,7 +159,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 px-4 py-3 sm:px-5">
           <div>
             <h2 class="text-sm font-bold text-white">Squad Leaderboard &amp; Advanced Splits</h2>
-            <p class="text-xs text-slate-400">Click any column header to sort &middot; Scroll horizontally for all 29 metrics</p>
+            <p class="text-xs text-slate-400">Click any column header to sort &middot; Scroll horizontally for all 35 metrics including matchup defense</p>
           </div>
           <span id="leaderboardCount" class="rounded-md bg-surface-800 px-2.5 py-1 text-xs font-medium text-slate-300 tabular-nums">5 Players</span>
         </div>
@@ -239,31 +239,41 @@
       {
         date: '2026-12-17 19:12', mode: 'Rec', result: 'W', gamertag: 'OciN D Clown', pos: '',
         grade: 'A+', pts: 23, reb: 11, oreb: 0, dreb: 11, ast: 13, stl: 3, blk: 0, tov: 1, pf: 0,
-        fgm: 10, fga: 12, tpm: 0, tpa: 0, ftm: 3, fta: 5
+        fgm: 10, fga: 12, tpm: 0, tpa: 0, ftm: 3, fta: 5,
+        hasOpp: false, oppGt: '', oppPts: null, oppReb: null, oppAst: null, oppStl: null, oppBlk: null, oppTov: null,
+        oppFgm: null, oppFga: null, oppTpm: null, oppTpa: null, oppFtm: null, oppFta: null
       },
       {
         date: '2026-12-17 19:12', mode: 'Rec', result: 'W', gamertag: 'ROBB_50', pos: '',
         grade: 'A', pts: 28, reb: 1, oreb: 0, dreb: 1, ast: 4, stl: 4, blk: 0, tov: 1, pf: 2,
-        fgm: 10, fga: 15, tpm: 6, tpa: 8, ftm: 2, fta: 2
+        fgm: 10, fga: 15, tpm: 6, tpa: 8, ftm: 2, fta: 2,
+        hasOpp: false, oppGt: '', oppPts: null, oppReb: null, oppAst: null, oppStl: null, oppBlk: null, oppTov: null,
+        oppFgm: null, oppFga: null, oppTpm: null, oppTpa: null, oppFtm: null, oppFta: null
       },
       {
         date: '2026-12-17 19:12', mode: 'Rec', result: 'W', gamertag: 'TrapDaDon__', pos: '',
         grade: 'B+', pts: 7, reb: 0, oreb: 0, dreb: 0, ast: 0, stl: 2, blk: 0, tov: 1, pf: 0,
-        fgm: 3, fga: 6, tpm: 1, tpa: 4, ftm: 0, fta: 0
+        fgm: 3, fga: 6, tpm: 1, tpa: 4, ftm: 0, fta: 0,
+        hasOpp: false, oppGt: '', oppPts: null, oppReb: null, oppAst: null, oppStl: null, oppBlk: null, oppTov: null,
+        oppFgm: null, oppFga: null, oppTpm: null, oppTpa: null, oppFtm: null, oppFta: null
       },
       {
-        date: '2026-12-17 19:12', mode: 'Rec', result: 'W', gamertag: 'KnockYoHeadoffFF6X', pos: '',
+        date: '2026-12-17 19:12', mode: 'Rec', result: 'W', gamertag: 'KnockYoHeadoFF6X', pos: '',
         grade: 'A', pts: 27, reb: 2, oreb: 0, dreb: 2, ast: 4, stl: 0, blk: 1, tov: 0, pf: 0,
-        fgm: 10, fga: 17, tpm: 7, tpa: 13, ftm: 0, fta: 0
+        fgm: 10, fga: 17, tpm: 7, tpa: 13, ftm: 0, fta: 0,
+        hasOpp: false, oppGt: '', oppPts: null, oppReb: null, oppAst: null, oppStl: null, oppBlk: null, oppTov: null,
+        oppFgm: null, oppFga: null, oppTpm: null, oppTpa: null, oppFtm: null, oppFta: null
       },
       {
         date: '2026-12-17 19:12', mode: 'Rec', result: 'W', gamertag: 'TRXLY-_-major', pos: '',
         grade: 'B+', pts: 7, reb: 12, oreb: 0, dreb: 12, ast: 2, stl: 0, blk: 2, tov: 3, pf: 1,
-        fgm: 3, fga: 6, tpm: 1, tpa: 2, ftm: 0, fta: 2
+        fgm: 3, fga: 6, tpm: 1, tpa: 2, ftm: 0, fta: 2,
+        hasOpp: false, oppGt: '', oppPts: null, oppReb: null, oppAst: null, oppStl: null, oppBlk: null, oppTov: null,
+        oppFgm: null, oppFga: null, oppTpm: null, oppTpa: null, oppFtm: null, oppFta: null
       }
     ];
 
-    // Leaderboard column definitions (29 stats + Gamertag)
+    // Leaderboard column definitions (includes Defense & Matchup metrics)
     const LEADERBOARD_COLS = [
       { key: 'gamertag', label: 'Player', fmt: 'text', align: 'left', sticky: true },
       { key: 'gp', label: 'GP', fmt: 'int' },
@@ -291,6 +301,12 @@
       { key: 'pps', label: 'PPS', fmt: 'dec2' },
       { key: 'ptsCreated', label: 'PTS Created', fmt: 'dec1' },
       { key: 'stocks', label: 'Stocks', fmt: 'dec1' },
+      { key: 'defScore', label: 'DEF Score', fmt: 'dec1' },
+      { key: 'oppPpg', label: 'OPP PTS', fmt: 'dec1' },
+      { key: 'ptsMargin', label: 'Margin', fmt: 'signed1' },
+      { key: 'oppFgPct', label: 'OPP FG%', fmt: 'pct' },
+      { key: 'oppTpPct', label: 'OPP 3P%', fmt: 'pct' },
+      { key: 'oppTovPg', label: 'OPP TOV', fmt: 'dec1' },
       { key: 'astTo', label: 'AST/TO', fmt: 'dec2' },
       { key: 'gameScore', label: 'Game Score', fmt: 'dec1' },
       { key: 'dd', label: 'DD', fmt: 'int' },
@@ -366,6 +382,13 @@
       return Number.isFinite(n) ? n : 0;
     }
 
+    function toNullableNum(v) {
+      const s = String(v ?? '').trim();
+      if (s === '') return null;
+      const n = parseFloat(s.replace(/[^\d.-]/g, ''));
+      return Number.isFinite(n) ? n : null;
+    }
+
     function normalizeSheetRows(csvText) {
       const table = parseCSV(csvText);
       if (table.length < 2) return [];
@@ -403,7 +426,21 @@
         tpm: getIdx(['3pm', 'tpm'], 16 + offset),
         tpa: getIdx(['3pa', 'tpa'], 17 + offset),
         ftm: getIdx(['ftm'], 18 + offset),
-        fta: getIdx(['fta'], 19 + offset)
+        fta: getIdx(['fta'], 19 + offset),
+        // Opponent matchup columns (AK:AW)
+        oppGt: getIdx(['opp_gt', 'opp gt', 'opponent'], -1),
+        oppPts: getIdx(['opp_pts', 'opp pts'], -1),
+        oppReb: getIdx(['opp_reb', 'opp reb'], -1),
+        oppAst: getIdx(['opp_ast', 'opp ast'], -1),
+        oppStl: getIdx(['opp_stl', 'opp stl'], -1),
+        oppBlk: getIdx(['opp_blk', 'opp blk'], -1),
+        oppTov: getIdx(['opp_tov', 'opp tov'], -1),
+        oppFgm: getIdx(['opp_fgm', 'opp fgm'], -1),
+        oppFga: getIdx(['opp_fga', 'opp fga'], -1),
+        oppTpm: getIdx(['opp_3pm', 'opp 3pm'], -1),
+        oppTpa: getIdx(['opp_3pa', 'opp 3pa'], -1),
+        oppFtm: getIdx(['opp_ftm', 'opp ftm'], -1),
+        oppFta: getIdx(['opp_fta', 'opp fta'], -1)
       };
 
       const parsed = [];
@@ -412,6 +449,10 @@
         const gamertag = (r[idx.gamertag] || '').trim();
         const date = (r[idx.date] || '').trim();
         if (!gamertag || !date) continue;
+
+        const oppGt = idx.oppGt >= 0 ? (r[idx.oppGt] || '').trim() : '';
+        const oppPts = idx.oppPts >= 0 ? toNullableNum(r[idx.oppPts]) : null;
+        const hasOpp = oppPts !== null || oppGt !== '';
 
         parsed.push({
           date,
@@ -434,7 +475,21 @@
           tpm: toNum(r[idx.tpm]),
           tpa: toNum(r[idx.tpa]),
           ftm: toNum(r[idx.ftm]),
-          fta: toNum(r[idx.fta])
+          fta: toNum(r[idx.fta]),
+          hasOpp,
+          oppGt,
+          oppPts,
+          oppReb: idx.oppReb >= 0 ? toNullableNum(r[idx.oppReb]) : null,
+          oppAst: idx.oppAst >= 0 ? toNullableNum(r[idx.oppAst]) : null,
+          oppStl: idx.oppStl >= 0 ? toNullableNum(r[idx.oppStl]) : null,
+          oppBlk: idx.oppBlk >= 0 ? toNullableNum(r[idx.oppBlk]) : null,
+          oppTov: idx.oppTov >= 0 ? toNullableNum(r[idx.oppTov]) : null,
+          oppFgm: idx.oppFgm >= 0 ? toNullableNum(r[idx.oppFgm]) : null,
+          oppFga: idx.oppFga >= 0 ? toNullableNum(r[idx.oppFga]) : null,
+          oppTpm: idx.oppTpm >= 0 ? toNullableNum(r[idx.oppTpm]) : null,
+          oppTpa: idx.oppTpa >= 0 ? toNullableNum(r[idx.oppTpa]) : null,
+          oppFtm: idx.oppFtm >= 0 ? toNullableNum(r[idx.oppFtm]) : null,
+          oppFta: idx.oppFta >= 0 ? toNullableNum(r[idx.oppFta]) : null
         });
       }
       return parsed;
@@ -448,7 +503,6 @@
     }
 
     function enrichGameRows(rawRows) {
-      // Group totals by game Date timestamp for team-relative metrics
       const teamTotals = {};
       rawRows.forEach((r) => {
         if (!teamTotals[r.date]) {
@@ -488,6 +542,11 @@
         const pps = safeDiv(r.pts, tsa);
         const twoPct = twoPA > 0 ? twoPM / twoPA : null;
         const stocks = r.stl + r.blk;
+        const defScore = (2 * r.stl) + (2 * r.blk) + (0.75 * r.dreb) - (0.5 * r.pf);
+
+        const oppFgPct = r.hasOpp && r.oppFga > 0 ? r.oppFgm / r.oppFga : null;
+        const oppTpPct = r.hasOpp && r.oppTpa > 0 ? r.oppTpm / r.oppTpa : null;
+        const ptsMargin = r.hasOpp && r.oppPts !== null ? r.pts - r.oppPts : null;
 
         const doubleDigitCats = [r.pts, r.reb, r.ast, r.stl, r.blk].filter((v) => v >= 10).length;
         const dd = doubleDigitCats >= 2 ? 1 : 0;
@@ -499,7 +558,8 @@
           twoPM, twoPA, tsa, possUsed,
           tsPct, efgPct, astTo, gameScore,
           usgPct, ptsShare, astShare, rebShare,
-          ptsCreated, tpar, tovPct, pps, twoPct, stocks,
+          ptsCreated, tpar, tovPct, pps, twoPct, stocks, defScore,
+          oppFgPct, oppTpPct, ptsMargin,
           dd, td, ddTdFlag,
           teamTotals: t
         };
@@ -518,7 +578,9 @@
             fgm: 0, fga: 0, tpm: 0, tpa: 0, ftm: 0, fta: 0,
             twoPM: 0, twoPA: 0, tsa: 0, possUsed: 0,
             teamPts: 0, teamFgm: 0, teamReb: 0, teamPossUsed: 0,
-            gameScoreSum: 0, ptsCreatedSum: 0, stocksSum: 0,
+            gameScoreSum: 0, ptsCreatedSum: 0, stocksSum: 0, defScoreSum: 0,
+            oppGp: 0, oppPtsSum: 0, oppFgmSum: 0, oppFgaSum: 0, oppTpmSum: 0, oppTpaSum: 0, oppTovSum: 0,
+            marginPtsSum: 0,
             dd: 0, td: 0, lastGrade: r.grade
           });
         }
@@ -550,6 +612,17 @@
         p.gameScoreSum += r.gameScore;
         p.ptsCreatedSum += r.ptsCreated;
         p.stocksSum += r.stocks;
+        p.defScoreSum += r.defScore;
+        if (r.hasOpp && r.oppPts !== null) {
+          p.oppGp += 1;
+          p.oppPtsSum += r.oppPts;
+          p.marginPtsSum += (r.pts - r.oppPts);
+          p.oppFgmSum += r.oppFgm || 0;
+          p.oppFgaSum += r.oppFga || 0;
+          p.oppTpmSum += r.oppTpm || 0;
+          p.oppTpaSum += r.oppTpa || 0;
+          p.oppTovSum += r.oppTov || 0;
+        }
         p.dd += r.dd;
         p.td += r.td;
       });
@@ -582,6 +655,13 @@
         pps: safeDiv(p.pts, p.tsa),
         ptsCreated: safeDiv(p.ptsCreatedSum, p.gp),
         stocks: safeDiv(p.stocksSum, p.gp),
+        defScore: safeDiv(p.defScoreSum, p.gp),
+        oppGp: p.oppGp,
+        oppPpg: p.oppGp > 0 ? p.oppPtsSum / p.oppGp : null,
+        ptsMargin: p.oppGp > 0 ? p.marginPtsSum / p.oppGp : null,
+        oppFgPct: p.oppFgaSum > 0 ? p.oppFgmSum / p.oppFgaSum : null,
+        oppTpPct: p.oppTpaSum > 0 ? p.oppTpmSum / p.oppTpaSum : null,
+        oppTovPg: p.oppGp > 0 ? p.oppTovSum / p.oppGp : null,
         astTo: p.tov > 0 ? p.ast / p.tov : p.ast,
         gameScore: safeDiv(p.gameScoreSum, p.gp),
         dd: p.dd,
@@ -598,8 +678,16 @@
       if (type === 'pct') return (val * 100).toFixed(1) + '%';
       if (type === 'dec1') return val.toFixed(1);
       if (type === 'dec2') return val.toFixed(2);
+      if (type === 'signed1') return (val > 0 ? '+' : '') + val.toFixed(1);
       if (type === 'int') return Math.round(val).toString();
       return String(val);
+    }
+
+    function marginColorClass(val) {
+      if (val === null || val === undefined) return 'text-slate-400';
+      if (val > 0) return 'text-emerald-400';
+      if (val < 0) return 'text-rose-400';
+      return 'text-slate-200';
     }
 
     function gradeBadgeClass(grade) {
@@ -621,17 +709,15 @@
     function renderTeamSummary(filteredRows) {
       const container = document.getElementById('teamSummary');
       const uniqueGames = new Map();
-      let totalPts = 0, totalAst = 0, totalReb = 0, totalFgm = 0, totalFga = 0, totalTpm = 0, totalFta = 0, totalTsa = 0;
+      let totalPts = 0, totalAst = 0, totalFgm = 0, totalFga = 0, totalTpm = 0, totalTsa = 0;
 
       filteredRows.forEach((r) => {
         if (!uniqueGames.has(r.date)) uniqueGames.set(r.date, r.result);
         totalPts += r.pts;
         totalAst += r.ast;
-        totalReb += r.reb;
         totalFgm += r.fgm;
         totalFga += r.fga;
         totalTpm += r.tpm;
-        totalFta += r.fta;
         totalTsa += r.tsa;
       });
 
@@ -784,6 +870,36 @@
                 </div>
               </div>
             </div>
+
+            <!-- Defense & Opponent Matchup -->
+            <div class="mt-4 border-t border-slate-800/80 pt-3.5">
+              <div class="mb-2 flex items-center justify-between">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Defense &amp; Matchup</p>
+                ${p.oppGp > 0 ? `<span class="text-[10px] text-slate-500 tabular-nums">${p.oppGp} tracked game${p.oppGp === 1 ? '' : 's'}</span>` : `<span class="text-[10px] text-slate-600">No matchup data yet</span>`}
+              </div>
+              <div class="grid grid-cols-5 gap-2 text-xs tabular-nums">
+                <div class="rounded-lg bg-surface-850 px-2 py-1.5">
+                  <span class="block text-[10px] text-slate-400">DEF</span>
+                  <span class="font-bold text-indigo-300">${fmtVal(p.defScore, 'dec1')}</span>
+                </div>
+                <div class="rounded-lg bg-surface-850 px-2 py-1.5">
+                  <span class="block text-[10px] text-slate-400">OPP PTS</span>
+                  <span class="font-semibold text-slate-100">${fmtVal(p.oppPpg, 'dec1')}</span>
+                </div>
+                <div class="rounded-lg bg-surface-850 px-2 py-1.5">
+                  <span class="block text-[10px] text-slate-400">Margin</span>
+                  <span class="font-bold ${marginColorClass(p.ptsMargin)}">${fmtVal(p.ptsMargin, 'signed1')}</span>
+                </div>
+                <div class="rounded-lg bg-surface-850 px-2 py-1.5">
+                  <span class="block text-[10px] text-slate-400">OPP FG%</span>
+                  <span class="font-semibold text-slate-100">${fmtVal(p.oppFgPct, 'pct')}</span>
+                </div>
+                <div class="rounded-lg bg-surface-850 px-2 py-1.5">
+                  <span class="block text-[10px] text-slate-400">OPP 3P%</span>
+                  <span class="font-semibold text-slate-100">${fmtVal(p.oppTpPct, 'pct')}</span>
+                </div>
+              </div>
+            </div>
           </article>
         `;
       }).join('');
@@ -828,7 +944,11 @@
           ${LEADERBOARD_COLS.map((c) => {
             const stickyClass = c.sticky ? 'sticky left-0 z-10 bg-surface-900 font-bold text-white sticky-col-shadow group-hover:bg-surface-800' : 'text-slate-200';
             const alignClass = c.align === 'left' ? 'text-left' : 'text-right';
-            const highlight = c.key === 'gameScore' ? 'font-bold text-sky-400' : c.key === 'tsPct' ? 'font-semibold text-sky-300' : '';
+            let highlight = '';
+            if (c.key === 'gameScore') highlight = 'font-bold text-sky-400';
+            else if (c.key === 'tsPct') highlight = 'font-semibold text-sky-300';
+            else if (c.key === 'defScore') highlight = 'font-semibold text-indigo-300';
+            else if (c.key === 'ptsMargin') highlight = `font-bold ${marginColorClass(p[c.key])}`;
             return `<td class="whitespace-nowrap px-3.5 py-2.5 ${stickyClass} ${alignClass} ${highlight}">${fmtVal(p[c.key], c.fmt)}</td>`;
           }).join('')}
         </tr>
@@ -851,262 +971,4 @@
     function renderGameLog(filteredRows) {
       const container = document.getElementById('gameLogList');
       if (!filteredRows.length) {
-        container.innerHTML = `<div class="rounded-2xl border border-dashed border-slate-700 bg-surface-900/60 p-12 text-center text-sm text-slate-400">No games found for this position filter.</div>`;
-        return;
-      }
-
-      const gamesMap = new Map();
-      filteredRows.forEach((r) => {
-        if (!gamesMap.has(r.date)) gamesMap.set(r.date, []);
-        gamesMap.get(r.date).push(r);
-      });
-
-      const games = Array.from(gamesMap.entries()).sort((a, b) => b[0].localeCompare(a[0]));
-
-      container.innerHTML = games.map(([date, players], idx) => {
-        const mode = players[0].mode || 'Rec';
-        const result = players[0].result || '?';
-        const teamPts = players.reduce((sum, p) => sum + p.pts, 0);
-        const resClass = result === 'W'
-          ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
-          : result === 'L'
-            ? 'border-rose-500/40 bg-rose-500/15 text-rose-300'
-            : 'border-slate-600 bg-slate-800 text-slate-300';
-
-        return `
-          <details class="group overflow-hidden rounded-2xl border border-slate-800 bg-surface-900 shadow-lg" ${idx === 0 ? 'open' : ''}>
-            <summary class="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3 px-5 py-4 transition hover:bg-surface-850">
-              <div class="flex flex-wrap items-center gap-3">
-                <span class="rounded-lg border px-2.5 py-1 text-xs font-extrabold ${resClass}">${result}</span>
-                <div>
-                  <p class="text-sm font-bold text-white">${mode} &middot; <span class="tabular-nums">${teamPts} PTS</span></p>
-                  <p class="text-xs text-slate-400 tabular-nums">${date} &middot; ${players.length} teammate${players.length === 1 ? '' : 's'}</p>
-                </div>
-              </div>
-              <svg class="h-4 w-4 text-slate-400 transition-transform group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
-            </summary>
-            <div class="custom-scroll overflow-x-auto border-t border-slate-800">
-              <table class="w-full border-collapse text-left text-xs tabular-nums">
-                <thead class="bg-surface-850 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                  <tr>
-                    <th class="sticky left-0 z-10 bg-surface-850 px-4 py-2.5 whitespace-nowrap">Player</th>
-                    <th class="px-3 py-2.5 whitespace-nowrap text-center">POS</th>
-                    <th class="px-3 py-2.5 whitespace-nowrap text-center">Grade</th>
-                    <th class="px-3 py-2.5 whitespace-nowrap text-right">PTS</th>
-                    <th class="px-3 py-2.5 whitespace-nowrap text-right">REB</th>
-                    <th class="px-3 py-2.5 whitespace-nowrap text-right">AST</th>
-                    <th class="px-3 py-2.5 whitespace-nowrap text-right">STL</th>
-                    <th class="px-3 py-2.5 whitespace-nowrap text-right">BLK</th>
-                    <th class="px-3 py-2.5 whitespace-nowrap text-right">TOV</th>
-                    <th class="px-3 py-2.5 whitespace-nowrap text-right">FG</th>
-                    <th class="px-3 py-2.5 whitespace-nowrap text-right">3PT</th>
-                    <th class="px-3 py-2.5 whitespace-nowrap text-right">FT</th>
-                    <th class="px-3 py-2.5 whitespace-nowrap text-right">TS%</th>
-                    <th class="px-3 py-2.5 whitespace-nowrap text-right">USG%</th>
-                    <th class="px-3 py-2.5 whitespace-nowrap text-right">GmSc</th>
-                    <th class="px-3 py-2.5 whitespace-nowrap text-center">Flag</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-800/70">
-                  ${players.map((p) => `
-                    <tr class="hover:bg-surface-800/50">
-                      <td class="sticky left-0 z-10 bg-surface-900 px-4 py-2.5 font-bold text-white whitespace-nowrap">${p.gamertag}</td>
-                      <td class="px-3 py-2.5 text-center text-slate-400 whitespace-nowrap">${p.pos || '—'}</td>
-                      <td class="px-3 py-2.5 text-center whitespace-nowrap">
-                        <span class="rounded border px-1.5 py-0.5 text-[10px] font-bold ${gradeBadgeClass(p.grade)}">${p.grade || '—'}</span>
-                      </td>
-                      <td class="px-3 py-2.5 text-right font-bold text-white">${p.pts}</td>
-                      <td class="px-3 py-2.5 text-right text-slate-200">${p.reb}</td>
-                      <td class="px-3 py-2.5 text-right text-slate-200">${p.ast}</td>
-                      <td class="px-3 py-2.5 text-right text-slate-200">${p.stl}</td>
-                      <td class="px-3 py-2.5 text-right text-slate-200">${p.blk}</td>
-                      <td class="px-3 py-2.5 text-right text-slate-200">${p.tov}</td>
-                      <td class="px-3 py-2.5 text-right text-slate-300 whitespace-nowrap">${p.fgm}/${p.fga}</td>
-                      <td class="px-3 py-2.5 text-right text-slate-300 whitespace-nowrap">${p.tpm}/${p.tpa}</td>
-                      <td class="px-3 py-2.5 text-right text-slate-300 whitespace-nowrap">${p.ftm}/${p.fta}</td>
-                      <td class="px-3 py-2.5 text-right font-semibold text-sky-300">${fmtVal(p.tsPct, 'pct')}</td>
-                      <td class="px-3 py-2.5 text-right font-semibold text-amber-300">${fmtVal(p.usgPct, 'pct')}</td>
-                      <td class="px-3 py-2.5 text-right font-bold text-sky-400">${fmtVal(p.gameScore, 'dec1')}</td>
-                      <td class="px-3 py-2.5 text-center">
-                        ${p.ddTdFlag ? `<span class="rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-bold text-amber-300">${p.ddTdFlag}</span>` : '<span class="text-slate-600">—</span>'}
-                      </td>
-                    </tr>
-                  `).join('')}
-                </tbody>
-              </table>
-            </div>
-          </details>
-        `;
-      }).join('');
-    }
-
-    function renderAll() {
-      state.enrichedRows = enrichGameRows(state.rawRows);
-      const filteredRows = getFilteredRows();
-      const players = aggregatePlayers(filteredRows);
-
-      renderTeamSummary(filteredRows);
-      renderPlayerCards(players);
-      renderLeaderboard(players);
-      renderGameLog(filteredRows);
-    }
-
-    // =========================================================================
-    // LIVE GOOGLE SHEET SYNC
-    // =========================================================================
-    function updateSyncBadge(mode, text) {
-      const badge = document.getElementById('syncBadge');
-      const dot = badge.querySelector('span');
-      const label = document.getElementById('syncBadgeText');
-      label.textContent = text;
-
-      badge.className = 'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium';
-      if (mode === 'live') {
-        badge.classList.add('border-emerald-500/30', 'bg-emerald-500/10', 'text-emerald-300');
-        dot.className = 'h-1.5 w-1.5 rounded-full bg-emerald-400';
-      } else if (mode === 'loading') {
-        badge.classList.add('border-sky-500/30', 'bg-sky-500/10', 'text-sky-300');
-        dot.className = 'h-1.5 w-1.5 animate-pulse rounded-full bg-sky-400';
-      } else {
-        badge.classList.add('border-amber-500/30', 'bg-amber-500/10', 'text-amber-300');
-        dot.className = 'h-1.5 w-1.5 rounded-full bg-amber-400';
-      }
-    }
-
-    async function fetchSheetData() {
-      const refreshIcon = document.getElementById('refreshIcon');
-      refreshIcon.classList.add('animate-spin');
-      updateSyncBadge('loading', 'Syncing with Google Sheet...');
-
-      try {
-        const res = await fetch(state.csvUrl, { cache: 'no-store' });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const csvText = await res.text();
-        if (csvText.trim().startsWith('<!DOCTYPE html')) {
-          throw new Error('Sheet is not published as CSV yet');
-        }
-        const parsed = normalizeSheetRows(csvText);
-        if (!parsed.length) throw new Error('No game rows found in CSV');
-
-        state.rawRows = parsed;
-        updateSyncBadge('live', 'Live from Google Sheet');
-        document.getElementById('lastUpdatedLabel').textContent =
-          `Synced ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
-        renderAll();
-        return true;
-      } catch (err) {
-        updateSyncBadge('fallback', 'Preview Data (Publish Sheet for Live Sync)');
-        document.getElementById('lastUpdatedLabel').textContent = 'Using preloaded Rec game fallback';
-        renderAll();
-        return false;
-      } finally {
-        refreshIcon.classList.remove('animate-spin');
-      }
-    }
-
-    function configureAutoRefresh() {
-      if (state.autoRefreshTimer) {
-        clearInterval(state.autoRefreshTimer);
-        state.autoRefreshTimer = null;
-      }
-      if (state.autoRefresh) {
-        state.autoRefreshTimer = setInterval(fetchSheetData, 60000);
-      }
-    }
-
-    // =========================================================================
-    // EVENT WIRING
-    // =========================================================================
-    document.querySelectorAll('.tab-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const target = btn.getAttribute('data-tab');
-        state.activeTab = target;
-
-        document.querySelectorAll('.tab-btn').forEach((b) => {
-          b.className = b === btn
-            ? 'tab-btn flex-1 rounded-lg bg-sky-500 px-4 py-2 text-sm font-semibold text-white shadow-sm transition sm:flex-none'
-            : 'tab-btn flex-1 rounded-lg px-4 py-2 text-sm font-semibold text-slate-400 transition hover:text-white sm:flex-none';
-        });
-
-        document.querySelectorAll('.tab-panel').forEach((panel) => {
-          panel.classList.toggle('hidden', panel.id !== `tab-${target}`);
-        });
-      });
-    });
-
-    document.querySelectorAll('.pos-pill').forEach((pill) => {
-      pill.addEventListener('click', () => {
-        state.selectedPos = pill.getAttribute('data-pos');
-        document.querySelectorAll('.pos-pill').forEach((p) => {
-          p.className = p === pill
-            ? 'pos-pill rounded-full border border-sky-500/50 bg-sky-500/20 px-3.5 py-1.5 text-xs font-bold text-sky-300 transition'
-            : 'pos-pill rounded-full border border-slate-700/80 bg-surface-850 px-3.5 py-1.5 text-xs font-semibold text-slate-400 transition hover:border-slate-500 hover:text-white';
-        });
-        renderAll();
-      });
-    });
-
-    document.getElementById('refreshBtn').addEventListener('click', fetchSheetData);
-
-    // Settings Modal
-    const modal = document.getElementById('settingsModal');
-    const sheetUrlInput = document.getElementById('sheetUrlInput');
-    const autoRefreshToggle = document.getElementById('autoRefreshToggle');
-    const feedback = document.getElementById('settingsFeedback');
-
-    function openModal() {
-      sheetUrlInput.value = state.csvUrl;
-      autoRefreshToggle.checked = state.autoRefresh;
-      feedback.classList.add('hidden');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeModal() {
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    document.getElementById('settingsBtn').addEventListener('click', openModal);
-    document.getElementById('closeSettingsBtn').addEventListener('click', closeModal);
-    document.getElementById('cancelSettingsBtn').addEventListener('click', closeModal);
-    document.getElementById('resetUrlBtn').addEventListener('click', () => {
-      sheetUrlInput.value = DEFAULT_CSV_URL;
-    });
-
-    document.getElementById('saveSettingsBtn').addEventListener('click', async () => {
-      const url = sheetUrlInput.value.trim();
-      if (!url) {
-        feedback.textContent = 'Please enter a valid Google Sheet CSV URL.';
-        feedback.className = 'rounded-lg bg-rose-500/15 px-3 py-2 text-xs font-medium text-rose-300';
-        return;
-      }
-      state.csvUrl = url;
-      state.autoRefresh = autoRefreshToggle.checked;
-      localStorage.setItem(STORAGE_KEYS.csvUrl, state.csvUrl);
-      localStorage.setItem(STORAGE_KEYS.autoRefresh, String(state.autoRefresh));
-      configureAutoRefresh();
-
-      feedback.textContent = 'Testing connection...';
-      feedback.className = 'rounded-lg bg-sky-500/15 px-3 py-2 text-xs font-medium text-sky-300';
-      const ok = await fetchSheetData();
-      if (ok) {
-        closeModal();
-      } else {
-        feedback.textContent = 'Could not fetch live CSV yet. Make sure the sheet is published to web as CSV. Showing preview fallback.';
-        feedback.className = 'rounded-lg bg-amber-500/15 px-3 py-2 text-xs font-medium text-amber-300';
-      }
-    });
-
-    // Close modal on backdrop click
-    modal.addEventListener('click', (e) => {
-      if (e.target === modal) closeModal();
-    });
-
-    // Initial boot: render instant preview fallback, then try live fetch
-    renderAll();
-    configureAutoRefresh();
-    fetchSheetData();
-  </script>
-</body>
-</html>
+        container.
