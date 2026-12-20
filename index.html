@@ -971,4 +971,276 @@
     function renderGameLog(filteredRows) {
       const container = document.getElementById('gameLogList');
       if (!filteredRows.length) {
-        container.
+        container.innerHTML = `<div class="rounded-2xl border border-dashed border-slate-700 bg-surface-900/60 p-12 text-center text-sm text-slate-400">No games found for this position filter.</div>`;
+        return;
+      }
+
+      const gamesMap = new Map();
+      filteredRows.forEach((r) => {
+        if (!gamesMap.has(r.date)) gamesMap.set(r.date, []);
+        gamesMap.get(r.date).push(r);
+      });
+
+      const games = Array.from(gamesMap.entries()).sort((a, b) => b[0].localeCompare(a[0]));
+
+      container.innerHTML = games.map(([date, players], idx) => {
+        const mode = players[0].mode || 'Rec';
+        const result = players[0].result || '?';
+        const teamPts = players.reduce((sum, p) => sum + p.pts, 0);
+        const oppTeamPts = players.some((p) => p.hasOpp && p.oppPts !== null)
+          ? players.reduce((sum, p) => sum + (p.oppPts || 0), 0)
+          : null;
+        const scoreLabel = oppTeamPts !== null ? `${teamPts} - ${oppTeamPts}` : `${teamPts} PTS`;
+        const resClass = result === 'W'
+          ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
+          : result === 'L'
+            ? 'border-rose-500/40 bg-rose-500/15 text-rose-300'
+            : 'border-slate-600 bg-slate-800 text-slate-300';
+
+        return `
+          <details class="group overflow-hidden rounded-2xl border border-slate-800 bg-surface-900 shadow-lg" ${idx === 0 ? 'open' : ''}>
+            <summary class="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3 px-5 py-4 transition hover:bg-surface-850">
+              <div class="flex flex-wrap items-center gap-3">
+                <span class="rounded-lg border px-2.5 py-1 text-xs font-extrabold ${resClass}">${result}</span>
+                <div>
+                  <p class="text-sm font-bold text-white">${mode} &middot; <span class="tabular-nums">${scoreLabel}</span></p>
+                  <p class="text-xs text-slate-400 tabular-nums">${date} &middot; ${players.length} teammate${players.length === 1 ? '' : 's'}</p>
+                </div>
+              </div>
+              <svg class="h-4 w-4 text-slate-400 transition-transform group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <div class="custom-scroll overflow-x-auto border-t border-slate-800">
+              <table class="w-full border-collapse text-left text-xs tabular-nums">
+                <thead class="bg-surface-850 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                  <tr>
+                    <th class="sticky left-0 z-10 bg-surface-850 px-4 py-2.5 whitespace-nowrap">Player</th>
+                    <th class="px-3 py-2.5 whitespace-nowrap text-center">POS</th>
+                    <th class="px-3 py-2.5 whitespace-nowrap text-center">Grade</th>
+                    <th class="px-3 py-2.5 whitespace-nowrap text-right">PTS</th>
+                    <th class="px-3 py-2.5 whitespace-nowrap text-right">REB</th>
+                    <th class="px-3 py-2.5 whitespace-nowrap text-right">AST</th>
+                    <th class="px-3 py-2.5 whitespace-nowrap text-right">STL</th>
+                    <th class="px-3 py-2.5 whitespace-nowrap text-right">BLK</th>
+                    <th class="px-3 py-2.5 whitespace-nowrap text-right">TOV</th>
+                    <th class="px-3 py-2.5 whitespace-nowrap text-right">FG</th>
+                    <th class="px-3 py-2.5 whitespace-nowrap text-right">3PT</th>
+                    <th class="px-3 py-2.5 whitespace-nowrap text-right">FT</th>
+                    <th class="px-3 py-2.5 whitespace-nowrap text-right">TS%</th>
+                    <th class="px-3 py-2.5 whitespace-nowrap text-right">USG%</th>
+                    <th class="px-3 py-2.5 whitespace-nowrap text-right">DEF</th>
+                    <th class="px-3 py-2.5 whitespace-nowrap text-left">Matchup</th>
+                    <th class="px-3 py-2.5 whitespace-nowrap text-right">OPP PTS</th>
+                    <th class="px-3 py-2.5 whitespace-nowrap text-right">Margin</th>
+                    <th class="px-3 py-2.5 whitespace-nowrap text-right">OPP FG</th>
+                    <th class="px-3 py-2.5 whitespace-nowrap text-right">GmSc</th>
+                    <th class="px-3 py-2.5 whitespace-nowrap text-center">Flag</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800/70">
+                  ${players.map((p) => `
+                    <tr class="hover:bg-surface-800/50">
+                      <td class="sticky left-0 z-10 bg-surface-900 px-4 py-2.5 font-bold text-white whitespace-nowrap">${p.gamertag}</td>
+                      <td class="px-3 py-2.5 text-center text-slate-400 whitespace-nowrap">${p.pos || '—'}</td>
+                      <td class="px-3 py-2.5 text-center whitespace-nowrap">
+                        <span class="rounded border px-1.5 py-0.5 text-[10px] font-bold ${gradeBadgeClass(p.grade)}">${p.grade || '—'}</span>
+                      </td>
+                      <td class="px-3 py-2.5 text-right font-bold text-white">${p.pts}</td>
+                      <td class="px-3 py-2.5 text-right text-slate-200">${p.reb}</td>
+                      <td class="px-3 py-2.5 text-right text-slate-200">${p.ast}</td>
+                      <td class="px-3 py-2.5 text-right text-slate-200">${p.stl}</td>
+                      <td class="px-3 py-2.5 text-right text-slate-200">${p.blk}</td>
+                      <td class="px-3 py-2.5 text-right text-slate-200">${p.tov}</td>
+                      <td class="px-3 py-2.5 text-right text-slate-300 whitespace-nowrap">${p.fgm}/${p.fga}</td>
+                      <td class="px-3 py-2.5 text-right text-slate-300 whitespace-nowrap">${p.tpm}/${p.tpa}</td>
+                      <td class="px-3 py-2.5 text-right text-slate-300 whitespace-nowrap">${p.ftm}/${p.fta}</td>
+                      <td class="px-3 py-2.5 text-right font-semibold text-sky-300">${fmtVal(p.tsPct, 'pct')}</td>
+                      <td class="px-3 py-2.5 text-right font-semibold text-amber-300">${fmtVal(p.usgPct, 'pct')}</td>
+                      <td class="px-3 py-2.5 text-right font-semibold text-indigo-300">${fmtVal(p.defScore, 'dec1')}</td>
+                      <td class="px-3 py-2.5 text-left text-slate-400 whitespace-nowrap">${p.oppGt || '—'}</td>
+                      <td class="px-3 py-2.5 text-right text-slate-200">${p.oppPts !== null ? p.oppPts : '—'}</td>
+                      <td class="px-3 py-2.5 text-right font-bold ${marginColorClass(p.ptsMargin)}">${fmtVal(p.ptsMargin, 'signed1')}</td>
+                      <td class="px-3 py-2.5 text-right text-slate-400 whitespace-nowrap">${p.oppFga !== null ? `${p.oppFgm ?? 0}/${p.oppFga}` : '—'}</td>
+                      <td class="px-3 py-2.5 text-right font-bold text-sky-400">${fmtVal(p.gameScore, 'dec1')}</td>
+                      <td class="px-3 py-2.5 text-center">
+                        ${p.ddTdFlag ? `<span class="rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-bold text-amber-300">${p.ddTdFlag}</span>` : '<span class="text-slate-600">—</span>'}
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </details>
+        `;
+      }).join('');
+    }
+
+    function renderAll() {
+      state.enrichedRows = enrichGameRows(state.rawRows);
+      const filteredRows = getFilteredRows();
+      const players = aggregatePlayers(filteredRows);
+
+      renderTeamSummary(filteredRows);
+      renderPlayerCards(players);
+      renderLeaderboard(players);
+      renderGameLog(filteredRows);
+    }
+
+    // =========================================================================
+    // LIVE GOOGLE SHEET SYNC
+    // =========================================================================
+    function updateSyncBadge(mode, text) {
+      const badge = document.getElementById('syncBadge');
+      const dot = badge.querySelector('span');
+      const label = document.getElementById('syncBadgeText');
+      label.textContent = text;
+
+      badge.className = 'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium';
+      if (mode === 'live') {
+        badge.classList.add('border-emerald-500/30', 'bg-emerald-500/10', 'text-emerald-300');
+        dot.className = 'h-1.5 w-1.5 rounded-full bg-emerald-400';
+      } else if (mode === 'loading') {
+        badge.classList.add('border-sky-500/30', 'bg-sky-500/10', 'text-sky-300');
+        dot.className = 'h-1.5 w-1.5 animate-pulse rounded-full bg-sky-400';
+      } else {
+        badge.classList.add('border-amber-500/30', 'bg-amber-500/10', 'text-amber-300');
+        dot.className = 'h-1.5 w-1.5 rounded-full bg-amber-400';
+      }
+    }
+
+    async function fetchSheetData() {
+      const refreshIcon = document.getElementById('refreshIcon');
+      refreshIcon.classList.add('animate-spin');
+      updateSyncBadge('loading', 'Syncing with Google Sheet...');
+
+      try {
+        const res = await fetch(state.csvUrl, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const csvText = await res.text();
+        if (csvText.trim().startsWith('<!DOCTYPE html')) {
+          throw new Error('Sheet is not published as CSV yet');
+        }
+        const parsed = normalizeSheetRows(csvText);
+        if (!parsed.length) throw new Error('No game rows found in CSV');
+
+        state.rawRows = parsed;
+        updateSyncBadge('live', 'Live from Google Sheet');
+        document.getElementById('lastUpdatedLabel').textContent =
+          `Synced ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+        renderAll();
+        return true;
+      } catch (err) {
+        updateSyncBadge('fallback', 'Preview Data (Publish Sheet for Live Sync)');
+        document.getElementById('lastUpdatedLabel').textContent = 'Using preloaded Rec game fallback';
+        renderAll();
+        return false;
+      } finally {
+        refreshIcon.classList.remove('animate-spin');
+      }
+    }
+
+    function configureAutoRefresh() {
+      if (state.autoRefreshTimer) {
+        clearInterval(state.autoRefreshTimer);
+        state.autoRefreshTimer = null;
+      }
+      if (state.autoRefresh) {
+        state.autoRefreshTimer = setInterval(fetchSheetData, 60000);
+      }
+    }
+
+    // =========================================================================
+    // EVENT WIRING
+    // =========================================================================
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-tab');
+        state.activeTab = target;
+
+        document.querySelectorAll('.tab-btn').forEach((b) => {
+          b.className = b === btn
+            ? 'tab-btn flex-1 rounded-lg bg-sky-500 px-4 py-2 text-sm font-semibold text-white shadow-sm transition sm:flex-none'
+            : 'tab-btn flex-1 rounded-lg px-4 py-2 text-sm font-semibold text-slate-400 transition hover:text-white sm:flex-none';
+        });
+
+        document.querySelectorAll('.tab-panel').forEach((panel) => {
+          panel.classList.toggle('hidden', panel.id !== `tab-${target}`);
+        });
+      });
+    });
+
+    document.querySelectorAll('.pos-pill').forEach((pill) => {
+      pill.addEventListener('click', () => {
+        state.selectedPos = pill.getAttribute('data-pos');
+        document.querySelectorAll('.pos-pill').forEach((p) => {
+          p.className = p === pill
+            ? 'pos-pill rounded-full border border-sky-500/50 bg-sky-500/20 px-3.5 py-1.5 text-xs font-bold text-sky-300 transition'
+            : 'pos-pill rounded-full border border-slate-700/80 bg-surface-850 px-3.5 py-1.5 text-xs font-semibold text-slate-400 transition hover:border-slate-500 hover:text-white';
+        });
+        renderAll();
+      });
+    });
+
+    document.getElementById('refreshBtn').addEventListener('click', fetchSheetData);
+
+    // Settings Modal
+    const modal = document.getElementById('settingsModal');
+    const sheetUrlInput = document.getElementById('sheetUrlInput');
+    const autoRefreshToggle = document.getElementById('autoRefreshToggle');
+    const feedback = document.getElementById('settingsFeedback');
+
+    function openModal() {
+      sheetUrlInput.value = state.csvUrl;
+      autoRefreshToggle.checked = state.autoRefresh;
+      feedback.classList.add('hidden');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModal() {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.getElementById('settingsBtn').addEventListener('click', openModal);
+    document.getElementById('closeSettingsBtn').addEventListener('click', closeModal);
+    document.getElementById('cancelSettingsBtn').addEventListener('click', closeModal);
+    document.getElementById('resetUrlBtn').addEventListener('click', () => {
+      sheetUrlInput.value = DEFAULT_CSV_URL;
+    });
+
+    document.getElementById('saveSettingsBtn').addEventListener('click', async () => {
+      const url = sheetUrlInput.value.trim();
+      if (!url) {
+        feedback.textContent = 'Please enter a valid Google Sheet CSV URL.';
+        feedback.className = 'rounded-lg bg-rose-500/15 px-3 py-2 text-xs font-medium text-rose-300';
+        return;
+      }
+      state.csvUrl = url;
+      state.autoRefresh = autoRefreshToggle.checked;
+      localStorage.setItem(STORAGE_KEYS.csvUrl, state.csvUrl);
+      localStorage.setItem(STORAGE_KEYS.autoRefresh, String(state.autoRefresh));
+      configureAutoRefresh();
+
+      feedback.textContent = 'Testing connection...';
+      feedback.className = 'rounded-lg bg-sky-500/15 px-3 py-2 text-xs font-medium text-sky-300';
+      const ok = await fetchSheetData();
+      if (ok) {
+        closeModal();
+      } else {
+        feedback.textContent = 'Could not fetch live CSV yet. Make sure the sheet is published to web as CSV. Showing preview fallback.';
+        feedback.className = 'rounded-lg bg-amber-500/15 px-3 py-2 text-xs font-medium text-amber-300';
+      }
+    });
+
+    // Close modal on backdrop click
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+
+    // Initial boot: render instant preview fallback, then try live fetch
+    renderAll();
+    configureAutoRefresh();
+    fetchSheetData();
+  </script>
+</body>
+</html>
