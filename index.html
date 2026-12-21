@@ -103,8 +103,8 @@
   <!-- MAIN CONTENT -->
   <main class="mx-auto max-w-[1600px] px-4 py-6 sm:px-6 lg:px-8">
 
-    <!-- TEAM SUMMARY STRIP -->
-    <section id="teamSummary" class="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6"></section>
+    <!-- TEAM SUMMARY STRIP (4 Slightly Larger Cards) -->
+    <section id="teamSummary" class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"></section>
 
     <!-- CONTROLS ROW: TABS + POSITION FILTER PILLS -->
     <section class="mb-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
@@ -121,6 +121,9 @@
         </button>
         <button data-tab="gamelog" class="tab-btn flex-1 rounded-lg px-4 py-2 text-sm font-semibold text-slate-400 transition hover:text-white sm:flex-none">
           Game Log
+        </button>
+        <button data-tab="glossary" class="tab-btn flex-1 rounded-lg px-4 py-2 text-sm font-semibold text-slate-400 transition hover:text-white sm:flex-none">
+          Glossary
         </button>
       </div>
 
@@ -198,6 +201,17 @@
     <!-- TAB 4: GAME LOG -->
     <section id="tab-gamelog" class="tab-panel hidden">
       <div id="gameLogList" class="space-y-4"></div>
+    </section>
+
+    <!-- TAB 5: STATS GLOSSARY -->
+    <section id="tab-glossary" class="tab-panel hidden">
+      <div class="rounded-2xl border border-slate-800 bg-surface-900 p-5 shadow-xl sm:p-6">
+        <div class="mb-6 border-b border-slate-800 pb-4">
+          <h2 class="text-base font-extrabold text-white sm:text-lg">Stats Glossary &amp; Formulas</h2>
+          <p class="mt-1 text-xs text-slate-400">Definitions and exact calculations used across the dashboard and Google Sheet.</p>
+        </div>
+        <div id="glossaryContent" class="grid grid-cols-1 gap-6 lg:grid-cols-2"></div>
+      </div>
     </section>
 
   </main>
@@ -339,6 +353,50 @@
           { key: 'oppFgPct', label: 'OPP FG% Allowed', fmt: 'pct', higherBetter: false },
           { key: 'oppTpPct', label: 'OPP 3P% Allowed', fmt: 'pct', higherBetter: false },
           { key: 'oppTovPg', label: 'OPP TOV Forced', fmt: 'dec1', higherBetter: true }
+        ]
+      }
+    ];
+
+    const GLOSSARY_SECTIONS = [
+      {
+        title: 'Traditional & Box Score',
+        items: [
+          { name: 'GP / W / L / Win%', desc: 'Games played, wins, losses, and win percentage (W ÷ GP).' },
+          { name: 'PPG / RPG / APG', desc: 'Average points, total rebounds, and assists per game.' },
+          { name: 'SPG / BPG / TOV', desc: 'Average steals, blocks, and turnovers per game.' },
+          { name: 'DD / TD', desc: 'Double-double (10+ in 2 categories) and triple-double (10+ in 3 categories) across PTS, REB, AST, STL, BLK.' },
+          { name: 'Game Score (GmSc)', desc: 'Single-number overall impact rating.', formula: 'PTS + 0.4×FGM − 0.7×FGA − 0.4×(FTA−FTM) + 0.7×OREB + 0.3×DREB + STL + 0.7×AST + 0.7×BLK − 0.4×PF − TOV' }
+        ]
+      },
+      {
+        title: 'Shooting Splits',
+        items: [
+          { name: 'FG% / 3P% / FT%', desc: 'Standard field goal, 3-point, and free throw shooting percentages.' },
+          { name: '2P%', desc: 'Shooting percentage on 2-point attempts only.', formula: '(FGM − 3PM) ÷ (FGA − 3PA)' },
+          { name: '3PAr', desc: '3-Point Attempt Rate: share of total shots taken from beyond the arc.', formula: '3PA ÷ FGA' },
+          { name: 'TS% (True Shooting)', desc: 'Overall scoring efficiency accounting for 2s, 3s, and free throws.', formula: 'PTS ÷ (2 × (FGA + 0.44 × FTA))' },
+          { name: 'PPS (Points Per Shot)', desc: 'Average points scored per true shooting attempt.', formula: 'PTS ÷ (FGA + 0.44 × FTA)' }
+        ]
+      },
+      {
+        title: 'Team Share & Efficiency',
+        items: [
+          { name: 'USG% (Usage Rate)', desc: 'Share of team possessions finished by a player while on the floor (volume stat, highlighted yellow in Compare).', formula: '(FGA + 0.44×FTA + TOV) ÷ Team Total' },
+          { name: 'PTS% / AST% / REB%', desc: 'Share of the team’s total points, made field goals assisted, and total rebounds.' },
+          { name: 'TOV%', desc: 'Percentage of a player’s used possessions that end in a turnover.', formula: 'TOV ÷ (FGA + 0.44×FTA + TOV)' },
+          { name: 'AST / TO', desc: 'Assists per turnover. Measures ball security and playmaking efficiency.' },
+          { name: 'PTS Created', desc: 'Direct points scored plus estimated points generated off assists.', formula: 'PTS + (2.2 × AST)' }
+        ]
+      },
+      {
+        title: 'Defense & Opponent Matchup',
+        items: [
+          { name: 'Stocks', desc: 'Combined steals plus blocks per game.', formula: 'STL + BLK' },
+          { name: 'DEF Score', desc: 'Custom defensive box-score rating (works across both old and new games).', formula: '(2 × STL) + (2 × BLK) + (0.75 × DREB) − (0.5 × PF)' },
+          { name: 'OPP PTS', desc: 'Average points scored by the player’s direct positional matchup (PG vs PG, etc.).' },
+          { name: 'Margin', desc: 'Head-to-head scoring differential against your direct matchup.', formula: 'PTS − OPP_PTS' },
+          { name: 'OPP FG% / OPP 3P%', desc: 'Field goal and 3-point percentage allowed to your direct matchup.' },
+          { name: 'OPP TOV', desc: 'Average turnovers forced on your direct positional matchup.' }
         ]
       }
     ];
@@ -734,37 +792,30 @@
     function renderTeamSummary(filteredRows) {
       const container = document.getElementById('teamSummary');
       const uniqueGames = new Map();
-      let totalPts = 0, totalAst = 0, totalFgm = 0, totalFga = 0, totalTsa = 0;
+      let totalPts = 0, totalAst = 0;
 
       filteredRows.forEach((r) => {
         if (!uniqueGames.has(r.date)) uniqueGames.set(r.date, r.result);
         totalPts += r.pts;
         totalAst += r.ast;
-        totalFgm += r.fgm;
-        totalFga += r.fga;
-        totalTsa += r.tsa;
       });
 
       const gamesCount = uniqueGames.size;
       const wins = Array.from(uniqueGames.values()).filter((res) => res === 'W').length;
       const losses = Array.from(uniqueGames.values()).filter((res) => res === 'L').length;
-      const teamTs = safeDiv(totalPts, 2 * totalTsa);
-      const teamFg = safeDiv(totalFgm, totalFga);
 
       const stats = [
         { label: 'Games Logged', value: gamesCount, sub: state.selectedPos === 'All' ? 'All positions' : `Pos: ${state.selectedPos}` },
         { label: 'Team Record', value: `${wins}-${losses}`, sub: `${fmtVal(safeDiv(wins, gamesCount), 'pct')} Win%` },
         { label: 'Team PPG', value: gamesCount ? (totalPts / gamesCount).toFixed(1) : '—', sub: `${totalPts} total pts` },
-        { label: 'Team APG', value: gamesCount ? (totalAst / gamesCount).toFixed(1) : '—', sub: `${totalAst} total ast` },
-        { label: 'Team TS%', value: gamesCount ? fmtVal(teamTs, 'pct') : '—', sub: 'True Shooting' },
-        { label: 'Team FG%', value: gamesCount ? fmtVal(teamFg, 'pct') : '—', sub: `${totalFgm}/${totalFga} FG` }
+        { label: 'Team APG', value: gamesCount ? (totalAst / gamesCount).toFixed(1) : '—', sub: `${totalAst} total ast` }
       ];
 
       container.innerHTML = stats.map((s) => `
-        <div class="rounded-xl border border-slate-800/80 bg-surface-900 p-3.5 shadow-sm">
-          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">${s.label}</p>
-          <p class="mt-1 text-xl font-extrabold text-white tabular-nums">${s.value}</p>
-          <p class="mt-0.5 text-[11px] text-slate-500">${s.sub}</p>
+        <div class="rounded-2xl border border-slate-800/80 bg-surface-900 p-5 shadow-sm">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">${s.label}</p>
+          <p class="mt-1.5 text-3xl font-extrabold text-white tabular-nums">${s.value}</p>
+          <p class="mt-1 text-xs text-slate-500">${s.sub}</p>
         </div>
       `).join('');
     }
@@ -1127,6 +1178,24 @@
       }).join('');
     }
 
+    function renderGlossary() {
+      const container = document.getElementById('glossaryContent');
+      container.innerHTML = GLOSSARY_SECTIONS.map((sec) => `
+        <div class="rounded-xl border border-slate-800/80 bg-surface-950/60 p-4">
+          <h3 class="mb-3 text-xs font-bold uppercase tracking-wider text-sky-400">${sec.title}</h3>
+          <dl class="space-y-3">
+            ${sec.items.map((item) => `
+              <div class="border-b border-slate-800/60 pb-2.5 last:border-b-0 last:pb-0">
+                <dt class="text-sm font-bold text-white">${item.name}</dt>
+                <dd class="mt-0.5 text-xs leading-relaxed text-slate-400">${item.desc}</dd>
+                ${item.formula ? `<dd class="mt-1 inline-block rounded bg-surface-850 px-2 py-1 font-mono text-[11px] text-slate-300">${item.formula}</dd>` : ''}
+              </div>
+            `).join('')}
+          </dl>
+        </div>
+      `).join('');
+    }
+
     function renderAll() {
       state.enrichedRows = enrichGameRows(state.rawRows);
       const filteredRows = getFilteredRows();
@@ -1137,6 +1206,7 @@
       renderLeaderboard(players);
       renderCompare(players);
       renderGameLog(filteredRows);
+      renderGlossary();
     }
 
     // =========================================================================
