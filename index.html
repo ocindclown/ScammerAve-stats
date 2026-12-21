@@ -36,7 +36,6 @@
     .tabular-nums {
       font-variant-numeric: tabular-nums;
     }
-    /* Custom subtle scrollbar for horizontal tables */
     .custom-scroll::-webkit-scrollbar {
       height: 8px;
       width: 8px;
@@ -52,7 +51,6 @@
     .custom-scroll::-webkit-scrollbar-thumb:hover {
       background: #475569;
     }
-    /* Sticky column shadow */
     .sticky-col-shadow {
       box-shadow: 4px 0 12px -4px rgba(0, 0, 0, 0.55);
     }
@@ -88,21 +86,14 @@
           </div>
         </div>
 
-        <!-- Action Buttons -->
+        <!-- Action Buttons (Manual Refresh Only) -->
         <div class="flex items-center gap-2">
-          <button id="refreshBtn" type="button" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-surface-800 px-3 py-2 text-xs font-semibold text-slate-200 transition hover:border-sky-500/50 hover:bg-surface-700 active:scale-[0.98]">
+          <button id="refreshBtn" type="button" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-surface-800 px-3.5 py-2 text-xs font-semibold text-slate-200 transition hover:border-sky-500/50 hover:bg-surface-700 active:scale-[0.98]">
             <svg id="refreshIcon" class="h-3.5 w-3.5 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path>
               <path d="M21 3v5h-5"></path>
             </svg>
             Refresh
-          </button>
-          <button id="settingsBtn" type="button" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-surface-800 px-3 py-2 text-xs font-semibold text-slate-200 transition hover:border-slate-500 hover:bg-surface-700 active:scale-[0.98]">
-            <svg class="h-3.5 w-3.5 text-slate-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="3"></circle>
-              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-            </svg>
-            Settings / Sheet URL
           </button>
         </div>
       </div>
@@ -118,12 +109,15 @@
     <!-- CONTROLS ROW: TABS + POSITION FILTER PILLS -->
     <section class="mb-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
       <!-- Navigation Tabs -->
-      <div class="inline-flex w-full rounded-xl border border-slate-800 bg-surface-900 p-1 sm:w-auto" role="tablist">
+      <div class="inline-flex w-full flex-wrap rounded-xl border border-slate-800 bg-surface-900 p-1 sm:w-auto" role="tablist">
         <button data-tab="cards" class="tab-btn flex-1 rounded-lg bg-sky-500 px-4 py-2 text-sm font-semibold text-white shadow-sm transition sm:flex-none">
           Player Cards
         </button>
         <button data-tab="leaderboard" class="tab-btn flex-1 rounded-lg px-4 py-2 text-sm font-semibold text-slate-400 transition hover:text-white sm:flex-none">
           Leaderboard Table
+        </button>
+        <button data-tab="compare" class="tab-btn flex-1 rounded-lg px-4 py-2 text-sm font-semibold text-slate-400 transition hover:text-white sm:flex-none">
+          Compare
         </button>
         <button data-tab="gamelog" class="tab-btn flex-1 rounded-lg px-4 py-2 text-sm font-semibold text-slate-400 transition hover:text-white sm:flex-none">
           Game Log
@@ -172,7 +166,36 @@
       </div>
     </section>
 
-    <!-- TAB 3: GAME LOG -->
+    <!-- TAB 3: PLAYER COMPARE -->
+    <section id="tab-compare" class="tab-panel hidden">
+      <div class="overflow-hidden rounded-2xl border border-slate-800 bg-surface-900 shadow-xl">
+        <div class="border-b border-slate-800 bg-surface-850/70 p-4 sm:p-5">
+          <div class="grid grid-cols-1 items-end gap-4 md:grid-cols-[1fr_auto_1fr]">
+            <div>
+              <label for="compareSelectA" class="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-sky-400">Player A</label>
+              <select id="compareSelectA" class="w-full rounded-xl border border-slate-700 bg-surface-950 px-3.5 py-2.5 text-sm font-semibold text-white focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20"></select>
+            </div>
+            <div class="flex items-center justify-center pb-1">
+              <button id="swapCompareBtn" type="button" title="Swap Players" class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-700 bg-surface-800 text-slate-300 transition hover:border-sky-500/50 hover:text-white active:scale-95">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m16 3 4 4-4 4"></path>
+                  <path d="M20 7H4"></path>
+                  <path d="m8 21-4-4 4-4"></path>
+                  <path d="M4 17h16"></path>
+                </svg>
+              </button>
+            </div>
+            <div>
+              <label for="compareSelectB" class="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-indigo-400">Player B</label>
+              <select id="compareSelectB" class="w-full rounded-xl border border-slate-700 bg-surface-950 px-3.5 py-2.5 text-sm font-semibold text-white focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"></select>
+            </div>
+          </div>
+        </div>
+        <div id="compareContent" class="p-4 sm:p-6"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: GAME LOG -->
     <section id="tab-gamelog" class="tab-panel hidden">
       <div id="gameLogList" class="space-y-4"></div>
     </section>
@@ -184,55 +207,12 @@
     NBA 2K27 Squad Stats &middot; Powered by automated Xbox OneDrive &rarr; Gemini &rarr; Google Sheets pipeline
   </footer>
 
-  <!-- SETTINGS MODAL -->
-  <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
-    <div class="w-full max-w-lg rounded-2xl border border-slate-700 bg-surface-900 shadow-2xl">
-      <div class="flex items-center justify-between border-b border-slate-800 px-5 py-4">
-        <h3 class="text-base font-bold text-white">Sheet Data Source Settings</h3>
-        <button id="closeSettingsBtn" type="button" class="rounded-lg p-1.5 text-slate-400 transition hover:bg-surface-800 hover:text-white">
-          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
-        </button>
-      </div>
-      <div class="space-y-4 p-5">
-        <div>
-          <label for="sheetUrlInput" class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-300">Google Sheet CSV URL</label>
-          <input id="sheetUrlInput" type="url" class="w-full rounded-xl border border-slate-700 bg-surface-950 px-3.5 py-2.5 text-xs text-slate-100 placeholder-slate-500 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20" placeholder="https://docs.google.com/spreadsheets/d/.../gviz/tq?tqx=out:csv&sheet=Sheet1" />
-          <p class="mt-2 text-xs leading-relaxed text-slate-400">
-            To enable live auto-population in Google Sheets, go to <strong class="text-slate-200">File &rarr; Share &rarr; Publish to web</strong>, choose <strong class="text-slate-200">Sheet1</strong> and <strong class="text-slate-200">Comma-separated values (.csv)</strong>, then paste the URL here (or keep the default gviz URL once published).
-          </p>
-        </div>
-
-        <label class="flex cursor-pointer items-center justify-between rounded-xl border border-slate-800 bg-surface-850 px-4 py-3">
-          <div>
-            <p class="text-sm font-semibold text-slate-200">Auto-refresh every 60 seconds</p>
-            <p class="text-xs text-slate-400">Silently checks your sheet for newly logged games</p>
-          </div>
-          <input id="autoRefreshToggle" type="checkbox" class="h-4 w-4 rounded border-slate-600 bg-surface-950 text-sky-500 focus:ring-sky-500" />
-        </label>
-
-        <div id="settingsFeedback" class="hidden rounded-lg px-3 py-2 text-xs font-medium"></div>
-      </div>
-      <div class="flex items-center justify-between border-t border-slate-800 px-5 py-3.5">
-        <button id="resetUrlBtn" type="button" class="text-xs font-semibold text-slate-400 transition hover:text-slate-200">Reset Default URL</button>
-        <div class="flex gap-2">
-          <button id="cancelSettingsBtn" type="button" class="rounded-lg border border-slate-700 px-3.5 py-2 text-xs font-semibold text-slate-300 transition hover:bg-surface-800">Cancel</button>
-          <button id="saveSettingsBtn" type="button" class="rounded-lg bg-sky-500 px-4 py-2 text-xs font-semibold text-white transition hover:bg-sky-400">Save &amp; Sync</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <script>
     // =========================================================================
-    // CONFIGURATION & PRELOADED FALLBACK DATA
+    // BACKEND SHEET URL (Manual Refresh Only — No Auto-Refresh)
     // =========================================================================
-    const DEFAULT_CSV_URL =
+    const SHEET_CSV_URL =
       'https://docs.google.com/spreadsheets/d/e/2PACX-1vReUhTGgSTs0EXjrDgZYS4cJVWLX3DeAKnJ-hwJYO2VCURHXVgChtSK2VGV5QNixTvRuXFdWKU9fisF/pub?gid=0&single=true&output=csv';
-
-    const STORAGE_KEYS = {
-      csvUrl: 'nba2k27_csv_url',
-      autoRefresh: 'nba2k27_auto_refresh'
-    };
 
     // Real initial Rec win preloaded as instant fallback
     const PRELOADED_ROWS = [
@@ -273,7 +253,6 @@
       }
     ];
 
-    // Leaderboard column definitions (includes Defense & Matchup metrics)
     const LEADERBOARD_COLS = [
       { key: 'gamertag', label: 'Player', fmt: 'text', align: 'left', sticky: true },
       { key: 'gp', label: 'GP', fmt: 'int' },
@@ -313,7 +292,59 @@
       { key: 'td', label: 'TD', fmt: 'int' }
     ];
 
-    // App state
+    const COMPARE_GROUPS = [
+      {
+        title: 'Overview & Traditional Averages',
+        rows: [
+          { key: 'gp', label: 'Games Played', fmt: 'int', higherBetter: true },
+          { key: 'winPct', label: 'Win %', fmt: 'pct', higherBetter: true },
+          { key: 'gameScore', label: 'Game Score', fmt: 'dec1', higherBetter: true },
+          { key: 'ppg', label: 'PPG', fmt: 'dec1', higherBetter: true },
+          { key: 'rpg', label: 'RPG', fmt: 'dec1', higherBetter: true },
+          { key: 'apg', label: 'APG', fmt: 'dec1', higherBetter: true },
+          { key: 'spg', label: 'SPG', fmt: 'dec1', higherBetter: true },
+          { key: 'bpg', label: 'BPG', fmt: 'dec1', higherBetter: true },
+          { key: 'tovpg', label: 'TOV / G', fmt: 'dec1', higherBetter: false }
+        ]
+      },
+      {
+        title: 'Shooting Splits',
+        rows: [
+          { key: 'fgPct', label: 'FG%', fmt: 'pct', higherBetter: true },
+          { key: 'tpPct', label: '3P%', fmt: 'pct', higherBetter: true },
+          { key: 'ftPct', label: 'FT%', fmt: 'pct', higherBetter: true },
+          { key: 'tsPct', label: 'True Shooting (TS%)', fmt: 'pct', higherBetter: true },
+          { key: 'efgPct', label: 'Effective FG (eFG%)', fmt: 'pct', higherBetter: true },
+          { key: 'twoPct', label: '2P%', fmt: 'pct', higherBetter: true },
+          { key: 'pps', label: 'Points Per Shot (PPS)', fmt: 'dec2', higherBetter: true }
+        ]
+      },
+      {
+        title: 'Team Share & Efficiency',
+        rows: [
+          { key: 'usgPct', label: 'Usage (USG%)', fmt: 'pct', higherBetter: true },
+          { key: 'ptsShare', label: 'PTS Share%', fmt: 'pct', higherBetter: true },
+          { key: 'astShare', label: 'AST Share%', fmt: 'pct', higherBetter: true },
+          { key: 'rebShare', label: 'REB Share%', fmt: 'pct', higherBetter: true },
+          { key: 'tovPct', label: 'TOV%', fmt: 'pct', higherBetter: false },
+          { key: 'astTo', label: 'AST / TO Ratio', fmt: 'dec2', higherBetter: true },
+          { key: 'ptsCreated', label: 'Points Created', fmt: 'dec1', higherBetter: true }
+        ]
+      },
+      {
+        title: 'Defense & Opponent Matchup',
+        rows: [
+          { key: 'stocks', label: 'Stocks (STL + BLK)', fmt: 'dec1', higherBetter: true },
+          { key: 'defScore', label: 'DEF Score', fmt: 'dec1', higherBetter: true },
+          { key: 'oppPpg', label: 'OPP PTS Allowed', fmt: 'dec1', higherBetter: false },
+          { key: 'ptsMargin', label: 'Matchup Margin', fmt: 'signed1', higherBetter: true },
+          { key: 'oppFgPct', label: 'OPP FG% Allowed', fmt: 'pct', higherBetter: false },
+          { key: 'oppTpPct', label: 'OPP 3P% Allowed', fmt: 'pct', higherBetter: false },
+          { key: 'oppTovPg', label: 'OPP TOV Forced', fmt: 'dec1', higherBetter: true }
+        ]
+      }
+    ];
+
     let state = {
       rawRows: PRELOADED_ROWS,
       enrichedRows: [],
@@ -321,9 +352,8 @@
       activeTab: 'cards',
       sortKey: 'gameScore',
       sortDir: 'desc',
-      csvUrl: localStorage.getItem(STORAGE_KEYS.csvUrl) || DEFAULT_CSV_URL,
-      autoRefresh: localStorage.getItem(STORAGE_KEYS.autoRefresh) === 'true',
-      autoRefreshTimer: null
+      compareA: '',
+      compareB: ''
     };
 
     // =========================================================================
@@ -427,7 +457,6 @@
         tpa: getIdx(['3pa', 'tpa'], 17 + offset),
         ftm: getIdx(['ftm'], 18 + offset),
         fta: getIdx(['fta'], 19 + offset),
-        // Opponent matchup columns (AK:AW)
         oppGt: getIdx(['opp_gt', 'opp gt', 'opponent'], -1),
         oppPts: getIdx(['opp_pts', 'opp pts'], -1),
         oppReb: getIdx(['opp_reb', 'opp reb'], -1),
@@ -496,7 +525,7 @@
     }
 
     // =========================================================================
-    // ADVANCED STAT CALCULATIONS (PER-GAME & PLAYER AGGREGATION)
+    // ADVANCED STAT CALCULATIONS
     // =========================================================================
     function safeDiv(num, den) {
       return den > 0 ? num / den : 0;
@@ -765,7 +794,6 @@
 
         return `
           <article class="flex flex-col rounded-2xl border border-slate-800 bg-surface-900 p-5 shadow-lg transition hover:border-slate-700">
-            <!-- Header -->
             <div class="flex items-start justify-between gap-3">
               <div>
                 <div class="flex flex-wrap items-center gap-2">
@@ -786,31 +814,14 @@
               </div>
             </div>
 
-            <!-- Traditional Box Averages -->
             <div class="mt-4 grid grid-cols-5 gap-2 rounded-xl border border-slate-800/80 bg-surface-950/70 p-3 text-center tabular-nums">
-              <div>
-                <span class="block text-[10px] font-semibold uppercase text-slate-500">PPG</span>
-                <span class="text-base font-bold text-white">${fmtVal(p.ppg, 'dec1')}</span>
-              </div>
-              <div>
-                <span class="block text-[10px] font-semibold uppercase text-slate-500">RPG</span>
-                <span class="text-base font-bold text-white">${fmtVal(p.rpg, 'dec1')}</span>
-              </div>
-              <div>
-                <span class="block text-[10px] font-semibold uppercase text-slate-500">APG</span>
-                <span class="text-base font-bold text-white">${fmtVal(p.apg, 'dec1')}</span>
-              </div>
-              <div>
-                <span class="block text-[10px] font-semibold uppercase text-slate-500">SPG</span>
-                <span class="text-base font-bold text-white">${fmtVal(p.spg, 'dec1')}</span>
-              </div>
-              <div>
-                <span class="block text-[10px] font-semibold uppercase text-slate-500">BPG</span>
-                <span class="text-base font-bold text-white">${fmtVal(p.bpg, 'dec1')}</span>
-              </div>
+              <div><span class="block text-[10px] font-semibold uppercase text-slate-500">PPG</span><span class="text-base font-bold text-white">${fmtVal(p.ppg, 'dec1')}</span></div>
+              <div><span class="block text-[10px] font-semibold uppercase text-slate-500">RPG</span><span class="text-base font-bold text-white">${fmtVal(p.rpg, 'dec1')}</span></div>
+              <div><span class="block text-[10px] font-semibold uppercase text-slate-500">APG</span><span class="text-base font-bold text-white">${fmtVal(p.apg, 'dec1')}</span></div>
+              <div><span class="block text-[10px] font-semibold uppercase text-slate-500">SPG</span><span class="text-base font-bold text-white">${fmtVal(p.spg, 'dec1')}</span></div>
+              <div><span class="block text-[10px] font-semibold uppercase text-slate-500">BPG</span><span class="text-base font-bold text-white">${fmtVal(p.bpg, 'dec1')}</span></div>
             </div>
 
-            <!-- Shooting Splits -->
             <div class="mt-4">
               <p class="mb-2 text-[10px] font-bold uppercase tracking-wider text-slate-500">Shooting Splits</p>
               <div class="grid grid-cols-4 gap-y-2.5 gap-x-2 text-xs tabular-nums sm:grid-cols-7">
@@ -824,80 +835,33 @@
               </div>
             </div>
 
-            <!-- Team Share & Efficiency -->
             <div class="mt-4 border-t border-slate-800/80 pt-3.5">
               <p class="mb-2 text-[10px] font-bold uppercase tracking-wider text-slate-500">Team Share &amp; Efficiency</p>
               <div class="grid grid-cols-3 gap-2 text-xs tabular-nums sm:grid-cols-5">
-                <div class="rounded-lg bg-surface-850 px-2.5 py-1.5">
-                  <span class="block text-[10px] text-slate-400">USG%</span>
-                  <span class="font-bold text-amber-300">${fmtVal(p.usgPct, 'pct')}</span>
-                </div>
-                <div class="rounded-lg bg-surface-850 px-2.5 py-1.5">
-                  <span class="block text-[10px] text-slate-400">PTS%</span>
-                  <span class="font-semibold text-slate-100">${fmtVal(p.ptsShare, 'pct')}</span>
-                </div>
-                <div class="rounded-lg bg-surface-850 px-2.5 py-1.5">
-                  <span class="block text-[10px] text-slate-400">AST%</span>
-                  <span class="font-semibold text-slate-100">${fmtVal(p.astShare, 'pct')}</span>
-                </div>
-                <div class="rounded-lg bg-surface-850 px-2.5 py-1.5">
-                  <span class="block text-[10px] text-slate-400">REB%</span>
-                  <span class="font-semibold text-slate-100">${fmtVal(p.rebShare, 'pct')}</span>
-                </div>
-                <div class="rounded-lg bg-surface-850 px-2.5 py-1.5">
-                  <span class="block text-[10px] text-slate-400">TOV%</span>
-                  <span class="font-semibold text-slate-100">${fmtVal(p.tovPct, 'pct')}</span>
-                </div>
-                <div class="rounded-lg bg-surface-850 px-2.5 py-1.5">
-                  <span class="block text-[10px] text-slate-400">PPS</span>
-                  <span class="font-semibold text-slate-100">${fmtVal(p.pps, 'dec2')}</span>
-                </div>
-                <div class="rounded-lg bg-surface-850 px-2.5 py-1.5">
-                  <span class="block text-[10px] text-slate-400">AST/TO</span>
-                  <span class="font-semibold text-slate-100">${fmtVal(p.astTo, 'dec2')}</span>
-                </div>
-                <div class="rounded-lg bg-surface-850 px-2.5 py-1.5">
-                  <span class="block text-[10px] text-slate-400">PTS Cr.</span>
-                  <span class="font-semibold text-slate-100">${fmtVal(p.ptsCreated, 'dec1')}</span>
-                </div>
-                <div class="rounded-lg bg-surface-850 px-2.5 py-1.5">
-                  <span class="block text-[10px] text-slate-400">Stocks</span>
-                  <span class="font-semibold text-slate-100">${fmtVal(p.stocks, 'dec1')}</span>
-                </div>
-                <div class="rounded-lg bg-surface-850 px-2.5 py-1.5">
-                  <span class="block text-[10px] text-slate-400">TOV</span>
-                  <span class="font-semibold text-slate-100">${fmtVal(p.tovpg, 'dec1')}</span>
-                </div>
+                <div class="rounded-lg bg-surface-850 px-2.5 py-1.5"><span class="block text-[10px] text-slate-400">USG%</span><span class="font-bold text-amber-300">${fmtVal(p.usgPct, 'pct')}</span></div>
+                <div class="rounded-lg bg-surface-850 px-2.5 py-1.5"><span class="block text-[10px] text-slate-400">PTS%</span><span class="font-semibold text-slate-100">${fmtVal(p.ptsShare, 'pct')}</span></div>
+                <div class="rounded-lg bg-surface-850 px-2.5 py-1.5"><span class="block text-[10px] text-slate-400">AST%</span><span class="font-semibold text-slate-100">${fmtVal(p.astShare, 'pct')}</span></div>
+                <div class="rounded-lg bg-surface-850 px-2.5 py-1.5"><span class="block text-[10px] text-slate-400">REB%</span><span class="font-semibold text-slate-100">${fmtVal(p.rebShare, 'pct')}</span></div>
+                <div class="rounded-lg bg-surface-850 px-2.5 py-1.5"><span class="block text-[10px] text-slate-400">TOV%</span><span class="font-semibold text-slate-100">${fmtVal(p.tovPct, 'pct')}</span></div>
+                <div class="rounded-lg bg-surface-850 px-2.5 py-1.5"><span class="block text-[10px] text-slate-400">PPS</span><span class="font-semibold text-slate-100">${fmtVal(p.pps, 'dec2')}</span></div>
+                <div class="rounded-lg bg-surface-850 px-2.5 py-1.5"><span class="block text-[10px] text-slate-400">AST/TO</span><span class="font-semibold text-slate-100">${fmtVal(p.astTo, 'dec2')}</span></div>
+                <div class="rounded-lg bg-surface-850 px-2.5 py-1.5"><span class="block text-[10px] text-slate-400">PTS Cr.</span><span class="font-semibold text-slate-100">${fmtVal(p.ptsCreated, 'dec1')}</span></div>
+                <div class="rounded-lg bg-surface-850 px-2.5 py-1.5"><span class="block text-[10px] text-slate-400">Stocks</span><span class="font-semibold text-slate-100">${fmtVal(p.stocks, 'dec1')}</span></div>
+                <div class="rounded-lg bg-surface-850 px-2.5 py-1.5"><span class="block text-[10px] text-slate-400">TOV</span><span class="font-semibold text-slate-100">${fmtVal(p.tovpg, 'dec1')}</span></div>
               </div>
             </div>
 
-            <!-- Defense & Opponent Matchup -->
             <div class="mt-4 border-t border-slate-800/80 pt-3.5">
               <div class="mb-2 flex items-center justify-between">
                 <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Defense &amp; Matchup</p>
                 ${p.oppGp > 0 ? `<span class="text-[10px] text-slate-500 tabular-nums">${p.oppGp} tracked game${p.oppGp === 1 ? '' : 's'}</span>` : `<span class="text-[10px] text-slate-600">No matchup data yet</span>`}
               </div>
               <div class="grid grid-cols-5 gap-2 text-xs tabular-nums">
-                <div class="rounded-lg bg-surface-850 px-2 py-1.5">
-                  <span class="block text-[10px] text-slate-400">DEF</span>
-                  <span class="font-bold text-indigo-300">${fmtVal(p.defScore, 'dec1')}</span>
-                </div>
-                <div class="rounded-lg bg-surface-850 px-2 py-1.5">
-                  <span class="block text-[10px] text-slate-400">OPP PTS</span>
-                  <span class="font-semibold text-slate-100">${fmtVal(p.oppPpg, 'dec1')}</span>
-                </div>
-                <div class="rounded-lg bg-surface-850 px-2 py-1.5">
-                  <span class="block text-[10px] text-slate-400">Margin</span>
-                  <span class="font-bold ${marginColorClass(p.ptsMargin)}">${fmtVal(p.ptsMargin, 'signed1')}</span>
-                </div>
-                <div class="rounded-lg bg-surface-850 px-2 py-1.5">
-                  <span class="block text-[10px] text-slate-400">OPP FG%</span>
-                  <span class="font-semibold text-slate-100">${fmtVal(p.oppFgPct, 'pct')}</span>
-                </div>
-                <div class="rounded-lg bg-surface-850 px-2 py-1.5">
-                  <span class="block text-[10px] text-slate-400">OPP 3P%</span>
-                  <span class="font-semibold text-slate-100">${fmtVal(p.oppTpPct, 'pct')}</span>
-                </div>
+                <div class="rounded-lg bg-surface-850 px-2 py-1.5"><span class="block text-[10px] text-slate-400">DEF</span><span class="font-bold text-indigo-300">${fmtVal(p.defScore, 'dec1')}</span></div>
+                <div class="rounded-lg bg-surface-850 px-2 py-1.5"><span class="block text-[10px] text-slate-400">OPP PTS</span><span class="font-semibold text-slate-100">${fmtVal(p.oppPpg, 'dec1')}</span></div>
+                <div class="rounded-lg bg-surface-850 px-2 py-1.5"><span class="block text-[10px] text-slate-400">Margin</span><span class="font-bold ${marginColorClass(p.ptsMargin)}">${fmtVal(p.ptsMargin, 'signed1')}</span></div>
+                <div class="rounded-lg bg-surface-850 px-2 py-1.5"><span class="block text-[10px] text-slate-400">OPP FG%</span><span class="font-semibold text-slate-100">${fmtVal(p.oppFgPct, 'pct')}</span></div>
+                <div class="rounded-lg bg-surface-850 px-2 py-1.5"><span class="block text-[10px] text-slate-400">OPP 3P%</span><span class="font-semibold text-slate-100">${fmtVal(p.oppTpPct, 'pct')}</span></div>
               </div>
             </div>
           </article>
@@ -966,6 +930,95 @@
           renderLeaderboard(players);
         });
       });
+    }
+
+    function renderCompare(players) {
+      const selA = document.getElementById('compareSelectA');
+      const selB = document.getElementById('compareSelectB');
+      const content = document.getElementById('compareContent');
+
+      if (players.length < 2) {
+        selA.innerHTML = '';
+        selB.innerHTML = '';
+        content.innerHTML = `<div class="rounded-xl border border-dashed border-slate-700 bg-surface-950/60 p-10 text-center text-sm text-slate-400">Need at least 2 players in the current position filter to compare.</div>`;
+        return;
+      }
+
+      const sorted = [...players].sort((a, b) => a.gamertag.localeCompare(b.gamertag));
+      const names = sorted.map((p) => p.gamertag);
+
+      if (!names.includes(state.compareA)) state.compareA = names[0];
+      if (!names.includes(state.compareB) || state.compareB === state.compareA) {
+        state.compareB = names.find((n) => n !== state.compareA) || names[0];
+      }
+
+      const optionsHtml = sorted.map((p) => `<option value="${p.gamertag}">${p.gamertag} (${p.gp} GP)</option>`).join('');
+      selA.innerHTML = optionsHtml;
+      selB.innerHTML = optionsHtml;
+      selA.value = state.compareA;
+      selB.value = state.compareB;
+
+      const pA = sorted.find((p) => p.gamertag === state.compareA);
+      const pB = sorted.find((p) => p.gamertag === state.compareB);
+
+      let aWins = 0;
+      let bWins = 0;
+
+      const groupsHtml = COMPARE_GROUPS.map((g) => {
+        const rowsHtml = g.rows.map((r) => {
+          const vA = pA[r.key];
+          const vB = pB[r.key];
+          const validA = vA !== null && vA !== undefined && !Number.isNaN(vA);
+          const validB = vB !== null && vB !== undefined && !Number.isNaN(vB);
+
+          let winA = false;
+          let winB = false;
+          if (validA && validB && Math.abs(vA - vB) > 1e-6) {
+            if (r.higherBetter) {
+              winA = vA > vB;
+              winB = vB > vA;
+            } else {
+              winA = vA < vB;
+              winB = vB < vA;
+            }
+            if (winA) aWins++;
+            if (winB) bWins++;
+          }
+
+          const clsA = winA ? 'font-extrabold text-emerald-400 bg-emerald-500/10 rounded-lg' : 'font-semibold text-slate-300';
+          const clsB = winB ? 'font-extrabold text-emerald-400 bg-emerald-500/10 rounded-lg' : 'font-semibold text-slate-300';
+
+          return `
+            <div class="grid grid-cols-3 items-center gap-2 border-b border-slate-800/60 py-2.5 text-xs tabular-nums sm:text-sm">
+              <div class="px-3 py-1.5 text-right ${clsA}">${fmtVal(vA, r.fmt)}</div>
+              <div class="px-2 text-center text-[11px] font-semibold uppercase tracking-wide text-slate-400">${r.label}</div>
+              <div class="px-3 py-1.5 text-left ${clsB}">${fmtVal(vB, r.fmt)}</div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="mt-6 first:mt-0">
+            <h3 class="mb-2 border-b border-slate-700/80 pb-1.5 text-xs font-bold uppercase tracking-wider text-slate-300">${g.title}</h3>
+            <div>${rowsHtml}</div>
+          </div>
+        `;
+      }).join('');
+
+      content.innerHTML = `
+        <div class="mb-6 grid grid-cols-3 items-center gap-3 rounded-xl border border-slate-800 bg-surface-950/70 p-4 text-center tabular-nums">
+          <div>
+            <p class="truncate text-base font-extrabold text-sky-400 sm:text-lg">${pA.gamertag}</p>
+            <p class="mt-0.5 text-xs text-slate-400">${pA.w}-${pA.l} &middot; <span class="font-bold text-emerald-400">${aWins}</span> category edge${aWins === 1 ? '' : 's'}</p>
+          </div>
+          <div class="text-xs font-bold uppercase tracking-widest text-slate-500">VS</div>
+          <div>
+            <p class="truncate text-base font-extrabold text-indigo-400 sm:text-lg">${pB.gamertag}</p>
+            <p class="mt-0.5 text-xs text-slate-400">${pB.w}-${pB.l} &middot; <span class="font-bold text-emerald-400">${bWins}</span> category edge${bWins === 1 ? '' : 's'}</p>
+          </div>
+        </div>
+        ${groupsHtml}
+      `;
     }
 
     function renderGameLog(filteredRows) {
@@ -1082,11 +1135,12 @@
       renderTeamSummary(filteredRows);
       renderPlayerCards(players);
       renderLeaderboard(players);
+      renderCompare(players);
       renderGameLog(filteredRows);
     }
 
     // =========================================================================
-    // LIVE GOOGLE SHEET SYNC
+    // LIVE GOOGLE SHEET SYNC (Manual Refresh Only)
     // =========================================================================
     function updateSyncBadge(mode, text) {
       const badge = document.getElementById('syncBadge');
@@ -1113,7 +1167,7 @@
       updateSyncBadge('loading', 'Syncing with Google Sheet...');
 
       try {
-        const res = await fetch(state.csvUrl, { cache: 'no-store' });
+        const res = await fetch(SHEET_CSV_URL, { cache: 'no-store' });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const csvText = await res.text();
         if (csvText.trim().startsWith('<!DOCTYPE html')) {
@@ -1127,24 +1181,12 @@
         document.getElementById('lastUpdatedLabel').textContent =
           `Synced ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
         renderAll();
-        return true;
       } catch (err) {
         updateSyncBadge('fallback', 'Preview Data (Publish Sheet for Live Sync)');
         document.getElementById('lastUpdatedLabel').textContent = 'Using preloaded Rec game fallback';
         renderAll();
-        return false;
       } finally {
         refreshIcon.classList.remove('animate-spin');
-      }
-    }
-
-    function configureAutoRefresh() {
-      if (state.autoRefreshTimer) {
-        clearInterval(state.autoRefreshTimer);
-        state.autoRefreshTimer = null;
-      }
-      if (state.autoRefresh) {
-        state.autoRefreshTimer = setInterval(fetchSheetData, 60000);
       }
     }
 
@@ -1180,66 +1222,27 @@
       });
     });
 
+    document.getElementById('compareSelectA').addEventListener('change', (e) => {
+      state.compareA = e.target.value;
+      renderCompare(aggregatePlayers(getFilteredRows()));
+    });
+
+    document.getElementById('compareSelectB').addEventListener('change', (e) => {
+      state.compareB = e.target.value;
+      renderCompare(aggregatePlayers(getFilteredRows()));
+    });
+
+    document.getElementById('swapCompareBtn').addEventListener('click', () => {
+      const tmp = state.compareA;
+      state.compareA = state.compareB;
+      state.compareB = tmp;
+      renderCompare(aggregatePlayers(getFilteredRows()));
+    });
+
     document.getElementById('refreshBtn').addEventListener('click', fetchSheetData);
 
-    // Settings Modal
-    const modal = document.getElementById('settingsModal');
-    const sheetUrlInput = document.getElementById('sheetUrlInput');
-    const autoRefreshToggle = document.getElementById('autoRefreshToggle');
-    const feedback = document.getElementById('settingsFeedback');
-
-    function openModal() {
-      sheetUrlInput.value = state.csvUrl;
-      autoRefreshToggle.checked = state.autoRefresh;
-      feedback.classList.add('hidden');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeModal() {
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    document.getElementById('settingsBtn').addEventListener('click', openModal);
-    document.getElementById('closeSettingsBtn').addEventListener('click', closeModal);
-    document.getElementById('cancelSettingsBtn').addEventListener('click', closeModal);
-    document.getElementById('resetUrlBtn').addEventListener('click', () => {
-      sheetUrlInput.value = DEFAULT_CSV_URL;
-    });
-
-    document.getElementById('saveSettingsBtn').addEventListener('click', async () => {
-      const url = sheetUrlInput.value.trim();
-      if (!url) {
-        feedback.textContent = 'Please enter a valid Google Sheet CSV URL.';
-        feedback.className = 'rounded-lg bg-rose-500/15 px-3 py-2 text-xs font-medium text-rose-300';
-        return;
-      }
-      state.csvUrl = url;
-      state.autoRefresh = autoRefreshToggle.checked;
-      localStorage.setItem(STORAGE_KEYS.csvUrl, state.csvUrl);
-      localStorage.setItem(STORAGE_KEYS.autoRefresh, String(state.autoRefresh));
-      configureAutoRefresh();
-
-      feedback.textContent = 'Testing connection...';
-      feedback.className = 'rounded-lg bg-sky-500/15 px-3 py-2 text-xs font-medium text-sky-300';
-      const ok = await fetchSheetData();
-      if (ok) {
-        closeModal();
-      } else {
-        feedback.textContent = 'Could not fetch live CSV yet. Make sure the sheet is published to web as CSV. Showing preview fallback.';
-        feedback.className = 'rounded-lg bg-amber-500/15 px-3 py-2 text-xs font-medium text-amber-300';
-      }
-    });
-
-    // Close modal on backdrop click
-    modal.addEventListener('click', (e) => {
-      if (e.target === modal) closeModal();
-    });
-
-    // Initial boot: render instant preview fallback, then try live fetch
+    // Initial boot: render fallback immediately, then fetch once
     renderAll();
-    configureAutoRefresh();
     fetchSheetData();
   </script>
 </body>
