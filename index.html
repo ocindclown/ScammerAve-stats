@@ -58,42 +58,41 @@
 </head>
 <body class="min-h-screen bg-surface-950 text-slate-100 antialiased selection:bg-sky-500/30 selection:text-sky-200">
 
-  <!-- TOP HEADER BAR -->
-  <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-surface-900/90 backdrop-blur-md">
-    <div class="mx-auto max-w-[1600px] px-4 py-3.5 sm:px-6 lg:px-8">
-      <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <div class="flex flex-wrap items-center gap-3">
-          <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-sky-500 to-blue-700 shadow-lg shadow-sky-500/20">
-            <svg class="h-5 w-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+  <!-- TOP HEADER BAR (Compact on Mobile) -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-surface-900/95 backdrop-blur-md">
+    <div class="mx-auto max-w-[1600px] px-3 py-2 sm:px-6 sm:py-3.5 lg:px-8">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex min-w-0 items-center gap-2 sm:gap-3">
+          <div class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-sky-500 to-blue-700 shadow-lg shadow-sky-500/20 sm:h-10 sm:w-10 sm:rounded-xl">
+            <svg class="h-4 w-4 text-white sm:h-5 sm:w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="12" r="10"></circle>
               <path d="M5.65 5.65c3.5 3.5 3.5 9.2 0 12.7"></path>
               <path d="M18.35 5.65c-3.5 3.5-3.5 9.2 0 12.7"></path>
               <line x1="2" y1="12" x2="22" y2="12"></line>
             </svg>
           </div>
-          <div>
-            <div class="flex flex-wrap items-center gap-2.5">
-              <h1 class="text-lg font-extrabold tracking-tight text-white sm:text-xl">NBA 2K27 Squad Stats</h1>
-              <span id="syncBadge" class="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-0.5 text-xs font-medium text-amber-300">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h1 class="truncate text-sm font-extrabold tracking-tight text-white sm:text-xl">NBA 2K27 Squad Stats</h1>
+              <span id="syncBadge" class="inline-flex shrink-0 items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-medium text-amber-300 sm:gap-1.5 sm:px-2.5 sm:text-xs">
                 <span class="h-1.5 w-1.5 rounded-full bg-amber-400"></span>
-                <span id="syncBadgeText">Preview Data (Publish Sheet for Live Sync)</span>
+                <span id="syncBadgeText" class="hidden sm:inline">Preview Data (Publish Sheet for Live Sync)</span>
+                <span id="syncBadgeShort" class="sm:hidden">Preview</span>
               </span>
             </div>
-            <p class="text-xs text-slate-400">
+            <p class="hidden text-xs text-slate-400 sm:block">
               Auto-calculated advanced analytics &amp; matchup defense &middot; <span id="lastUpdatedLabel">Loaded preview fallback</span>
             </p>
           </div>
         </div>
 
-        <div class="flex items-center gap-2">
-          <button id="refreshBtn" type="button" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-surface-800 px-3.5 py-2 text-xs font-semibold text-slate-200 transition hover:border-sky-500/50 hover:bg-surface-700 active:scale-[0.98]">
-            <svg id="refreshIcon" class="h-3.5 w-3.5 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path>
-              <path d="M21 3v5h-5"></path>
-            </svg>
-            Refresh
-          </button>
-        </div>
+        <button id="refreshBtn" type="button" class="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-700 bg-surface-800 px-2.5 py-1.5 text-xs font-semibold text-slate-200 transition hover:border-sky-500/50 hover:bg-surface-700 active:scale-[0.98] sm:px-3.5 sm:py-2">
+          <svg id="refreshIcon" class="h-3.5 w-3.5 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path>
+            <path d="M21 3v5h-5"></path>
+          </svg>
+          <span class="hidden sm:inline">Refresh</span>
+        </button>
       </div>
     </div>
   </header>
@@ -107,22 +106,25 @@
     <!-- CONTROLS ROW: TABS + POSITION FILTER PILLS -->
     <section class="mb-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
       <div class="inline-flex w-full flex-wrap rounded-xl border border-slate-800 bg-surface-900 p-1 sm:w-auto" role="tablist">
-        <button data-tab="cards" class="tab-btn flex-1 rounded-lg bg-sky-500 px-4 py-2 text-sm font-semibold text-white shadow-sm transition sm:flex-none">
+        <button data-tab="cards" class="tab-btn flex-1 rounded-lg bg-sky-500 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition sm:flex-none sm:px-4 sm:text-sm">
           Player Cards
         </button>
-        <button data-tab="leaderboard" class="tab-btn flex-1 rounded-lg px-4 py-2 text-sm font-semibold text-slate-400 transition hover:text-white sm:flex-none">
-          Leaderboard Table
+        <button data-tab="leaderboard" class="tab-btn flex-1 rounded-lg px-3.5 py-2 text-xs font-semibold text-slate-400 transition hover:text-white sm:flex-none sm:px-4 sm:text-sm">
+          Leaderboard
         </button>
-        <button data-tab="top10" class="tab-btn flex-1 rounded-lg px-4 py-2 text-sm font-semibold text-slate-400 transition hover:text-white sm:flex-none">
+        <button data-tab="lineups" class="tab-btn flex-1 rounded-lg px-3.5 py-2 text-xs font-semibold text-slate-400 transition hover:text-white sm:flex-none sm:px-4 sm:text-sm">
+          Lineups
+        </button>
+        <button data-tab="top10" class="tab-btn flex-1 rounded-lg px-3.5 py-2 text-xs font-semibold text-slate-400 transition hover:text-white sm:flex-none sm:px-4 sm:text-sm">
           Top 10
         </button>
-        <button data-tab="compare" class="tab-btn flex-1 rounded-lg px-4 py-2 text-sm font-semibold text-slate-400 transition hover:text-white sm:flex-none">
+        <button data-tab="compare" class="tab-btn flex-1 rounded-lg px-3.5 py-2 text-xs font-semibold text-slate-400 transition hover:text-white sm:flex-none sm:px-4 sm:text-sm">
           Compare
         </button>
-        <button data-tab="gamelog" class="tab-btn flex-1 rounded-lg px-4 py-2 text-sm font-semibold text-slate-400 transition hover:text-white sm:flex-none">
+        <button data-tab="gamelog" class="tab-btn flex-1 rounded-lg px-3.5 py-2 text-xs font-semibold text-slate-400 transition hover:text-white sm:flex-none sm:px-4 sm:text-sm">
           Game Log
         </button>
-        <button data-tab="glossary" class="tab-btn flex-1 rounded-lg px-4 py-2 text-sm font-semibold text-slate-400 transition hover:text-white sm:flex-none">
+        <button data-tab="glossary" class="tab-btn flex-1 rounded-lg px-3.5 py-2 text-xs font-semibold text-slate-400 transition hover:text-white sm:flex-none sm:px-4 sm:text-sm">
           Glossary
         </button>
       </div>
@@ -168,10 +170,118 @@
       </div>
     </section>
 
-    <!-- TAB 3: TOP 10 GAMES & SINGLE-GAME RECORDS -->
+    <!-- TAB 3: LINEUPS & ON/OFF -->
+    <section id="tab-lineups" class="tab-panel hidden">
+      <div class="space-y-6">
+        <!-- Squad On/Off Table -->
+        <div class="overflow-hidden rounded-2xl border border-slate-800 bg-surface-900 shadow-xl">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 px-4 py-3 sm:px-5">
+            <div>
+              <h2 class="text-sm font-bold text-white sm:text-base">Squad On/Off (With vs. Without)</h2>
+              <p class="text-xs text-slate-400">Game-level team performance when each player plays (ON) vs. sits out (OFF) &middot; Min 3 GP</p>
+            </div>
+            <span id="onOffGameCount" class="rounded-md bg-surface-800 px-2.5 py-1 text-xs font-medium text-slate-300 tabular-nums">0 Games</span>
+          </div>
+          <div class="custom-scroll overflow-x-auto">
+            <table class="w-full border-collapse text-left text-xs tabular-nums">
+              <thead class="bg-surface-850 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                <tr>
+                  <th class="sticky left-0 z-20 bg-surface-850 px-3.5 py-3 text-left sticky-col-shadow whitespace-nowrap">Player</th>
+                  <th class="px-3 py-3 text-right whitespace-nowrap">ON GP</th>
+                  <th class="px-3 py-3 text-right whitespace-nowrap">ON Win%</th>
+                  <th class="px-3 py-3 text-right whitespace-nowrap">ON PPG</th>
+                  <th class="px-3 py-3 text-right whitespace-nowrap">ON OPP</th>
+                  <th class="px-3 py-3 text-right whitespace-nowrap">ON Margin</th>
+                  <th class="px-3 py-3 text-right whitespace-nowrap">ON TS%</th>
+                  <th class="border-l border-slate-700/80 px-3 py-3 text-right whitespace-nowrap">OFF GP</th>
+                  <th class="px-3 py-3 text-right whitespace-nowrap">OFF Win%</th>
+                  <th class="px-3 py-3 text-right whitespace-nowrap">OFF Margin</th>
+                  <th class="border-l border-slate-700/80 px-3 py-3 text-right whitespace-nowrap">Win% Diff</th>
+                  <th class="px-3 py-3 text-right whitespace-nowrap">Net Diff</th>
+                </tr>
+              </thead>
+              <tbody id="onOffBody" class="divide-y divide-slate-800/70"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Min GP Filter Bar for Duos & 5-Man Lineups -->
+        <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800 bg-surface-900 px-4 py-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Min Games (Duos &amp; Lineups):</span>
+            <div id="lineupMinGpGroup" class="flex gap-1.5">
+              <button data-min-gp="1" class="lineup-gp-btn rounded-lg border border-slate-700 bg-surface-850 px-3 py-1 text-xs font-semibold text-slate-400 transition hover:text-white">1+</button>
+              <button data-min-gp="2" class="lineup-gp-btn rounded-lg border border-sky-500/50 bg-sky-500/20 px-3 py-1 text-xs font-bold text-sky-300 transition">2+</button>
+              <button data-min-gp="3" class="lineup-gp-btn rounded-lg border border-slate-700 bg-surface-850 px-3 py-1 text-xs font-semibold text-slate-400 transition hover:text-white">3+</button>
+              <button data-min-gp="5" class="lineup-gp-btn rounded-lg border border-slate-700 bg-surface-850 px-3 py-1 text-xs font-semibold text-slate-400 transition hover:text-white">5+</button>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-500">Based on all logged games</p>
+        </div>
+
+        <!-- 2-Man Duos / Best Chemistry -->
+        <div class="overflow-hidden rounded-2xl border border-slate-800 bg-surface-900 shadow-xl">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 px-4 py-3 sm:px-5">
+            <div>
+              <h2 class="text-sm font-bold text-white sm:text-base">2-Man Duos &amp; Chemistry</h2>
+              <p class="text-xs text-slate-400">Top teammate pairings ranked by Win% then Team Net Margin</p>
+            </div>
+            <span id="duosCount" class="rounded-md bg-surface-800 px-2.5 py-1 text-xs font-medium text-slate-300 tabular-nums">0 Pairs</span>
+          </div>
+          <div class="custom-scroll overflow-x-auto">
+            <table class="w-full border-collapse text-left text-xs tabular-nums">
+              <thead class="bg-surface-850 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                <tr>
+                  <th class="sticky left-0 z-20 bg-surface-850 px-3.5 py-3 text-left sticky-col-shadow whitespace-nowrap">Duo</th>
+                  <th class="px-3 py-3 text-right whitespace-nowrap">GP</th>
+                  <th class="px-3 py-3 text-right whitespace-nowrap">Record</th>
+                  <th class="px-3 py-3 text-right whitespace-nowrap">Win%</th>
+                  <th class="px-3 py-3 text-right whitespace-nowrap">Team PPG</th>
+                  <th class="px-3 py-3 text-right whitespace-nowrap">OPP PPG</th>
+                  <th class="px-3 py-3 text-right whitespace-nowrap">Margin</th>
+                  <th class="px-3 py-3 text-right whitespace-nowrap">Team TS%</th>
+                  <th class="px-3 py-3 text-right whitespace-nowrap">Team APG</th>
+                </tr>
+              </thead>
+              <tbody id="duosBody" class="divide-y divide-slate-800/70"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 5-Man Lineups -->
+        <div class="overflow-hidden rounded-2xl border border-slate-800 bg-surface-900 shadow-xl">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 px-4 py-3 sm:px-5">
+            <div>
+              <h2 class="text-sm font-bold text-white sm:text-base">5-Man Lineups</h2>
+              <p class="text-xs text-slate-400">Exact 5-player combinations sorted alphabetically &amp; ranked by Win%</p>
+            </div>
+            <span id="lineups5Count" class="rounded-md bg-surface-800 px-2.5 py-1 text-xs font-medium text-slate-300 tabular-nums">0 Lineups</span>
+          </div>
+          <div class="custom-scroll overflow-x-auto">
+            <table class="w-full border-collapse text-left text-xs tabular-nums">
+              <thead class="bg-surface-850 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                <tr>
+                  <th class="px-3.5 py-3 text-left whitespace-nowrap">Lineup (5 Players)</th>
+                  <th class="px-3 py-3 text-right whitespace-nowrap">GP</th>
+                  <th class="px-3 py-3 text-right whitespace-nowrap">Record</th>
+                  <th class="px-3 py-3 text-right whitespace-nowrap">Win%</th>
+                  <th class="px-3 py-3 text-right whitespace-nowrap">Team PPG</th>
+                  <th class="px-3 py-3 text-right whitespace-nowrap">OPP PPG</th>
+                  <th class="px-3 py-3 text-right whitespace-nowrap">Margin</th>
+                  <th class="px-3 py-3 text-right whitespace-nowrap">Team TS%</th>
+                  <th class="px-3 py-3 text-right whitespace-nowrap">Team APG</th>
+                </tr>
+              </thead>
+              <tbody id="lineups5Body" class="divide-y divide-slate-800/70"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: TOP 10 GAMES & SINGLE-GAME RECORDS -->
     <section id="tab-top10" class="tab-panel hidden">
       <div class="space-y-6">
-        <!-- Single-Game Stat Leaders -->
         <div class="rounded-2xl border border-slate-800 bg-surface-900 p-5 shadow-xl sm:p-6">
           <div class="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
             <div>
@@ -183,7 +293,6 @@
           <div id="singleGameRecordsGrid" class="grid grid-cols-2 gap-3 sm:grid-cols-4"></div>
         </div>
 
-        <!-- Top 10 Games by Game Score -->
         <div class="rounded-2xl border border-slate-800 bg-surface-900 p-5 shadow-xl sm:p-6">
           <div class="mb-4 border-b border-slate-800 pb-3">
             <h2 class="text-base font-extrabold text-white sm:text-lg">Top 10 Single-Game Performances</h2>
@@ -194,7 +303,7 @@
       </div>
     </section>
 
-    <!-- TAB 4: PLAYER COMPARE -->
+    <!-- TAB 5: PLAYER COMPARE -->
     <section id="tab-compare" class="tab-panel hidden">
       <div class="overflow-hidden rounded-2xl border border-slate-800 bg-surface-900 shadow-xl">
         <div class="border-b border-slate-800 bg-surface-850/70 p-4 sm:p-5">
@@ -223,12 +332,12 @@
       </div>
     </section>
 
-    <!-- TAB 5: GAME LOG -->
+    <!-- TAB 6: GAME LOG -->
     <section id="tab-gamelog" class="tab-panel hidden">
       <div id="gameLogList" class="space-y-4"></div>
     </section>
 
-    <!-- TAB 6: STATS GLOSSARY -->
+    <!-- TAB 7: STATS GLOSSARY -->
     <section id="tab-glossary" class="tab-panel hidden">
       <div class="rounded-2xl border border-slate-800 bg-surface-900 p-5 shadow-xl sm:p-6">
         <div class="mb-6 border-b border-slate-800 pb-4">
@@ -275,7 +384,6 @@
 
     const MIN_GP_THRESHOLD = 3;
 
-    // Client-side alias merge so duplicates never appear separately on the site
     const TAG_ALIASES = {
       'i_horseshii': 'IHorseShii',
       'ihorseshii': 'IHorseShii',
@@ -462,6 +570,15 @@
           { name: 'OPP FG% / OPP 3P%', desc: 'Field goal and 3-point percentage allowed to your direct matchup.' },
           { name: 'OPP TOV', desc: 'Average turnovers forced on your direct positional matchup.' }
         ]
+      },
+      {
+        title: 'Lineups & On/Off',
+        items: [
+          { name: 'ON / OFF Splits', desc: 'Game-level team performance in games a player played (ON) vs. missed (OFF).' },
+          { name: 'Win% Diff / Net Diff', desc: 'Difference between ON and OFF games (ON − OFF). Positive values indicate stronger team results when that player plays.' },
+          { name: '2-Man Duos', desc: 'All teammate pairs within each game, showing combined team record, scoring, margin, and shooting efficiency.' },
+          { name: '5-Man Lineups', desc: 'Exact 5-player combinations (order-independent) and their combined team metrics.' }
+        ]
       }
     ];
 
@@ -473,7 +590,8 @@
       sortKey: 'gameScore',
       sortDir: 'desc',
       compareA: '',
-      compareB: ''
+      compareB: '',
+      lineupMinGp: 2
     };
 
     // =========================================================================
@@ -818,6 +936,68 @@
       }));
     }
 
+    // Build game-level objects for Lineups & On/Off
+    function buildGameObjects(enrichedRows) {
+      const map = new Map();
+      enrichedRows.forEach((r) => {
+        if (!map.has(r.date)) {
+          map.set(r.date, {
+            date: r.date,
+            result: r.result,
+            players: new Set(),
+            teamPts: 0,
+            teamAst: 0,
+            teamTsa: 0,
+            hasOpp: false,
+            oppPts: 0
+          });
+        }
+        const g = map.get(r.date);
+        g.players.add(r.gamertag);
+        g.teamPts += r.pts;
+        g.teamAst += r.ast;
+        g.teamTsa += r.tsa;
+        if (r.hasOpp && r.oppPts !== null) {
+          g.hasOpp = true;
+          g.oppPts += r.oppPts;
+        }
+      });
+      return Array.from(map.values()).map((g) => ({
+        ...g,
+        playerList: Array.from(g.players).sort((a, b) => a.localeCompare(b)),
+        margin: g.hasOpp ? g.teamPts - g.oppPts : null
+      }));
+    }
+
+    function summarizeGameBucket(games) {
+      const gp = games.length;
+      if (!gp) {
+        return { gp: 0, w: 0, l: 0, winPct: null, ppg: null, apg: null, tsPct: null, oppPpg: null, margin: null };
+      }
+      let w = 0, l = 0, pts = 0, ast = 0, tsa = 0, oppGp = 0, oppPts = 0, marginSum = 0;
+      games.forEach((g) => {
+        if (g.result === 'W') w++;
+        else if (g.result === 'L') l++;
+        pts += g.teamPts;
+        ast += g.teamAst;
+        tsa += g.teamTsa;
+        if (g.hasOpp) {
+          oppGp++;
+          oppPts += g.oppPts;
+          marginSum += g.margin;
+        }
+      });
+      return {
+        gp, w, l,
+        winPct: safeDiv(w, gp),
+        ppg: pts / gp,
+        apg: ast / gp,
+        tsPct: safeDiv(pts, 2 * tsa),
+        oppPpg: oppGp > 0 ? oppPts / oppGp : null,
+        margin: oppGp > 0 ? marginSum / oppGp : null
+      };
+    }
+
     // =========================================================================
     // FORMATTING HELPERS
     // =========================================================================
@@ -827,6 +1007,7 @@
       if (type === 'dec1') return val.toFixed(1);
       if (type === 'dec2') return val.toFixed(2);
       if (type === 'signed1') return (val > 0 ? '+' : '') + val.toFixed(1);
+      if (type === 'signedPct') return (val > 0 ? '+' : '') + (val * 100).toFixed(1) + '%';
       if (type === 'int') return Math.round(val).toString();
       return String(val);
     }
@@ -883,6 +1064,135 @@
           <p class="mt-1 text-xs text-slate-500">${s.sub}</p>
         </div>
       `).join('');
+    }
+
+    function renderLineups(allEnrichedRows) {
+      const games = buildGameObjects(allEnrichedRows);
+      document.getElementById('onOffGameCount').textContent = `${games.length} Game${games.length === 1 ? '' : 's'}`;
+
+      // 1. Squad On/Off
+      const playerSet = new Set();
+      games.forEach((g) => g.players.forEach((p) => playerSet.add(p)));
+
+      const onOffRows = Array.from(playerSet).map((gt) => {
+        const onGames = games.filter((g) => g.players.has(gt));
+        const offGames = games.filter((g) => !g.players.has(gt));
+        const on = summarizeGameBucket(onGames);
+        const off = summarizeGameBucket(offGames);
+        const winDiff = (on.winPct !== null && off.winPct !== null) ? on.winPct - off.winPct : null;
+        const netDiff = (on.margin !== null && off.margin !== null) ? on.margin - off.margin : null;
+        return { gt, on, off, winDiff, netDiff };
+      })
+      .filter((r) => r.on.gp >= MIN_GP_THRESHOLD)
+      .sort((a, b) => (b.winDiff ?? -99) - (a.winDiff ?? -99));
+
+      const onOffBody = document.getElementById('onOffBody');
+      if (!onOffRows.length) {
+        onOffBody.innerHTML = `<tr><td colspan="12" class="px-6 py-8 text-center text-sm text-slate-400">Need players with 3+ games played to display On/Off splits.</td></tr>`;
+      } else {
+        onOffBody.innerHTML = onOffRows.map((r) => `
+          <tr class="group transition hover:bg-surface-800/60">
+            <td class="sticky left-0 z-10 bg-surface-900 px-3.5 py-2.5 font-bold text-white sticky-col-shadow group-hover:bg-surface-800 whitespace-nowrap">${r.gt}</td>
+            <td class="px-3 py-2.5 text-right text-slate-300">${r.on.gp}</td>
+            <td class="px-3 py-2.5 text-right font-semibold text-white">${fmtVal(r.on.winPct, 'pct')}</td>
+            <td class="px-3 py-2.5 text-right text-slate-200">${fmtVal(r.on.ppg, 'dec1')}</td>
+            <td class="px-3 py-2.5 text-right text-slate-300">${fmtVal(r.on.oppPpg, 'dec1')}</td>
+            <td class="px-3 py-2.5 text-right font-semibold ${marginColorClass(r.on.margin)}">${fmtVal(r.on.margin, 'signed1')}</td>
+            <td class="px-3 py-2.5 text-right text-sky-300">${fmtVal(r.on.tsPct, 'pct')}</td>
+            <td class="border-l border-slate-800 px-3 py-2.5 text-right text-slate-400">${r.off.gp}</td>
+            <td class="px-3 py-2.5 text-right text-slate-300">${fmtVal(r.off.winPct, 'pct')}</td>
+            <td class="px-3 py-2.5 text-right ${marginColorClass(r.off.margin)}">${fmtVal(r.off.margin, 'signed1')}</td>
+            <td class="border-l border-slate-800 px-3 py-2.5 text-right font-bold ${marginColorClass(r.winDiff)}">${fmtVal(r.winDiff, 'signedPct')}</td>
+            <td class="px-3 py-2.5 text-right font-bold ${marginColorClass(r.netDiff)}">${fmtVal(r.netDiff, 'signed1')}</td>
+          </tr>
+        `).join('');
+      }
+
+      // 2. 2-Man Duos
+      const duoMap = new Map();
+      games.forEach((g) => {
+        const list = g.playerList;
+        for (let i = 0; i < list.length; i++) {
+          for (let j = i + 1; j < list.length; j++) {
+            const key = `${list[i]} + ${list[j]}`;
+            if (!duoMap.has(key)) duoMap.set(key, []);
+            duoMap.get(key).push(g);
+          }
+        }
+      });
+
+      const duos = Array.from(duoMap.entries())
+        .map(([label, gList]) => ({ label, stats: summarizeGameBucket(gList) }))
+        .filter((d) => d.stats.gp >= state.lineupMinGp)
+        .sort((a, b) => {
+          if (Math.abs((b.stats.winPct ?? 0) - (a.stats.winPct ?? 0)) > 1e-6) {
+            return (b.stats.winPct ?? 0) - (a.stats.winPct ?? 0);
+          }
+          if (b.stats.margin !== null && a.stats.margin !== null && Math.abs(b.stats.margin - a.stats.margin) > 1e-6) {
+            return b.stats.margin - a.stats.margin;
+          }
+          return b.stats.gp - a.stats.gp;
+        });
+
+      document.getElementById('duosCount').textContent = `${duos.length} Pair${duos.length === 1 ? '' : 's'}`;
+      const duosBody = document.getElementById('duosBody');
+      if (!duos.length) {
+        duosBody.innerHTML = `<tr><td colspan="9" class="px-6 py-8 text-center text-sm text-slate-400">No 2-man duos have played ${state.lineupMinGp}+ games together yet.</td></tr>`;
+      } else {
+        duosBody.innerHTML = duos.map((d) => `
+          <tr class="group transition hover:bg-surface-800/60">
+            <td class="sticky left-0 z-10 bg-surface-900 px-3.5 py-2.5 font-bold text-white sticky-col-shadow group-hover:bg-surface-800 whitespace-nowrap">${d.label}</td>
+            <td class="px-3 py-2.5 text-right text-slate-300">${d.stats.gp}</td>
+            <td class="px-3 py-2.5 text-right text-slate-200 whitespace-nowrap">${d.stats.w}-${d.stats.l}</td>
+            <td class="px-3 py-2.5 text-right font-bold text-white">${fmtVal(d.stats.winPct, 'pct')}</td>
+            <td class="px-3 py-2.5 text-right text-slate-200">${fmtVal(d.stats.ppg, 'dec1')}</td>
+            <td class="px-3 py-2.5 text-right text-slate-300">${fmtVal(d.stats.oppPpg, 'dec1')}</td>
+            <td class="px-3 py-2.5 text-right font-bold ${marginColorClass(d.stats.margin)}">${fmtVal(d.stats.margin, 'signed1')}</td>
+            <td class="px-3 py-2.5 text-right text-sky-300">${fmtVal(d.stats.tsPct, 'pct')}</td>
+            <td class="px-3 py-2.5 text-right text-slate-200">${fmtVal(d.stats.apg, 'dec1')}</td>
+          </tr>
+        `).join('');
+      }
+
+      // 3. 5-Man Lineups
+      const lineupMap = new Map();
+      games.forEach((g) => {
+        if (g.playerList.length === 5) {
+          const key = g.playerList.join(' • ');
+          if (!lineupMap.has(key)) lineupMap.set(key, []);
+          lineupMap.get(key).push(g);
+        }
+      });
+
+      const lineups5 = Array.from(lineupMap.entries())
+        .map(([label, gList]) => ({ label, stats: summarizeGameBucket(gList) }))
+        .filter((l) => l.stats.gp >= state.lineupMinGp)
+        .sort((a, b) => {
+          if (Math.abs((b.stats.winPct ?? 0) - (a.stats.winPct ?? 0)) > 1e-6) {
+            return (b.stats.winPct ?? 0) - (a.stats.winPct ?? 0);
+          }
+          return b.stats.gp - a.stats.gp;
+        });
+
+      document.getElementById('lineups5Count').textContent = `${lineups5.length} Lineup${lineups5.length === 1 ? '' : 's'}`;
+      const lineups5Body = document.getElementById('lineups5Body');
+      if (!lineups5.length) {
+        lineups5Body.innerHTML = `<tr><td colspan="9" class="px-6 py-8 text-center text-sm text-slate-400">No 5-man lineups have played ${state.lineupMinGp}+ games together yet. Try switching to <strong>1+</strong> above.</td></tr>`;
+      } else {
+        lineups5Body.innerHTML = lineups5.map((l) => `
+          <tr class="transition hover:bg-surface-800/60">
+            <td class="px-3.5 py-2.5 font-semibold text-white whitespace-nowrap">${l.label}</td>
+            <td class="px-3 py-2.5 text-right text-slate-300">${l.stats.gp}</td>
+            <td class="px-3 py-2.5 text-right text-slate-200 whitespace-nowrap">${l.stats.w}-${l.stats.l}</td>
+            <td class="px-3 py-2.5 text-right font-bold text-white">${fmtVal(l.stats.winPct, 'pct')}</td>
+            <td class="px-3 py-2.5 text-right text-slate-200">${fmtVal(l.stats.ppg, 'dec1')}</td>
+            <td class="px-3 py-2.5 text-right text-slate-300">${fmtVal(l.stats.oppPpg, 'dec1')}</td>
+            <td class="px-3 py-2.5 text-right font-bold ${marginColorClass(l.stats.margin)}">${fmtVal(l.stats.margin, 'signed1')}</td>
+            <td class="px-3 py-2.5 text-right text-sky-300">${fmtVal(l.stats.tsPct, 'pct')}</td>
+            <td class="px-3 py-2.5 text-right text-slate-200">${fmtVal(l.stats.apg, 'dec1')}</td>
+          </tr>
+        `).join('');
+      }
     }
 
     function renderGameLineCard(g, rankLabel) {
@@ -1452,6 +1762,7 @@
       renderTeamSummary(filteredRows);
       renderPlayerCards(qualifiedPlayers);
       renderLeaderboard(qualifiedPlayers);
+      renderLineups(state.enrichedRows);
       renderTop10(filteredRows);
       renderCompare(allPlayers);
       renderGameLog(filteredRows);
@@ -1461,13 +1772,15 @@
     // =========================================================================
     // LIVE GOOGLE SHEET SYNC (Manual Refresh Only)
     // =========================================================================
-    function updateSyncBadge(mode, text) {
+    function updateSyncBadge(mode, text, shortText) {
       const badge = document.getElementById('syncBadge');
       const dot = badge.querySelector('span');
       const label = document.getElementById('syncBadgeText');
+      const shortLabel = document.getElementById('syncBadgeShort');
       label.textContent = text;
+      shortLabel.textContent = shortText;
 
-      badge.className = 'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium';
+      badge.className = 'inline-flex shrink-0 items-center gap-1 rounded-full border px-1.5 py-0.5 text-[10px] font-medium sm:gap-1.5 sm:px-2.5 sm:text-xs';
       if (mode === 'live') {
         badge.classList.add('border-emerald-500/30', 'bg-emerald-500/10', 'text-emerald-300');
         dot.className = 'h-1.5 w-1.5 rounded-full bg-emerald-400';
@@ -1483,7 +1796,7 @@
     async function fetchSheetData() {
       const refreshIcon = document.getElementById('refreshIcon');
       refreshIcon.classList.add('animate-spin');
-      updateSyncBadge('loading', 'Syncing with Google Sheet...');
+      updateSyncBadge('loading', 'Syncing with Google Sheet...', 'Syncing');
 
       try {
         const res = await fetch(SHEET_CSV_URL, { cache: 'no-store' });
@@ -1496,12 +1809,12 @@
         if (!parsed.length) throw new Error('No game rows found in CSV');
 
         state.rawRows = parsed;
-        updateSyncBadge('live', 'Live from Google Sheet');
+        updateSyncBadge('live', 'Live from Google Sheet', 'Live');
         document.getElementById('lastUpdatedLabel').textContent =
           `Synced ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
         renderAll();
       } catch (err) {
-        updateSyncBadge('fallback', 'Preview Data (Publish Sheet for Live Sync)');
+        updateSyncBadge('fallback', 'Preview Data (Publish Sheet for Live Sync)', 'Preview');
         document.getElementById('lastUpdatedLabel').textContent = 'Using preloaded Rec game fallback';
         renderAll();
       } finally {
@@ -1519,8 +1832,8 @@
 
         document.querySelectorAll('.tab-btn').forEach((b) => {
           b.className = b === btn
-            ? 'tab-btn flex-1 rounded-lg bg-sky-500 px-4 py-2 text-sm font-semibold text-white shadow-sm transition sm:flex-none'
-            : 'tab-btn flex-1 rounded-lg px-4 py-2 text-sm font-semibold text-slate-400 transition hover:text-white sm:flex-none';
+            ? 'tab-btn flex-1 rounded-lg bg-sky-500 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition sm:flex-none sm:px-4 sm:text-sm'
+            : 'tab-btn flex-1 rounded-lg px-3.5 py-2 text-xs font-semibold text-slate-400 transition hover:text-white sm:flex-none sm:px-4 sm:text-sm';
         });
 
         document.querySelectorAll('.tab-panel').forEach((panel) => {
@@ -1538,6 +1851,18 @@
             : 'pos-pill rounded-full border border-slate-700/80 bg-surface-850 px-3.5 py-1.5 text-xs font-semibold text-slate-400 transition hover:border-slate-500 hover:text-white';
         });
         renderAll();
+      });
+    });
+
+    document.querySelectorAll('.lineup-gp-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.lineupMinGp = parseInt(btn.getAttribute('data-min-gp'), 10);
+        document.querySelectorAll('.lineup-gp-btn').forEach((b) => {
+          b.className = b === btn
+            ? 'lineup-gp-btn rounded-lg border border-sky-500/50 bg-sky-500/20 px-3 py-1 text-xs font-bold text-sky-300 transition'
+            : 'lineup-gp-btn rounded-lg border border-slate-700 bg-surface-850 px-3 py-1 text-xs font-semibold text-slate-400 transition hover:text-white';
+        });
+        renderLineups(state.enrichedRows);
       });
     });
 
