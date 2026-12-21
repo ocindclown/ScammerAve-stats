@@ -885,7 +885,7 @@
       `).join('');
     }
 
-    function renderGameLineCard(g, rankNum) {
+    function renderGameLineCard(g, rankLabel) {
       const resClass = g.result === 'W'
         ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
         : g.result === 'L'
@@ -894,12 +894,17 @@
       const flagBadge = g.ddTdFlag
         ? `<span class="rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-bold text-amber-300">${g.ddTdFlag}</span>`
         : '';
+      const displayRank = typeof rankLabel === 'number' ? `#${rankLabel}` : rankLabel;
+      const isTie = String(displayRank).startsWith('T-');
+      const rankClass = isTie
+        ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
+        : 'bg-sky-500/20 text-sky-300';
 
       return `
         <div class="rounded-xl border border-slate-800 bg-surface-950/80 p-4">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-2.5">
             <div class="flex flex-wrap items-center gap-2">
-              <span class="rounded-md bg-sky-500/20 px-2 py-0.5 text-xs font-extrabold text-sky-300">#${rankNum}</span>
+              <span class="rounded-md px-2 py-0.5 text-xs font-extrabold ${rankClass}">${displayRank}</span>
               <span class="text-sm font-extrabold text-white">${g.gamertag}</span>
               <span class="rounded-md border px-2 py-0.5 text-xs font-extrabold ${resClass}">${g.result || '?'}</span>
               <span class="text-xs font-semibold text-slate-400 tabular-nums">${g.date}</span>
@@ -966,19 +971,54 @@
       ];
 
       recordsGrid.innerHTML = recordDefs.map((def) => {
-        const best = filteredRows.reduce((max, r) => (r[def.key] > max[def.key] ? r : max), filteredRows[0]);
+        const maxVal = Math.max(...filteredRows.map((r) => r[def.key]));
+        const eps = def.fmt === 'int' ? 1e-6 : 0.05;
+        const leaders = filteredRows.filter((r) => Math.abs(r[def.key] - maxVal) < eps);
+        const isTie = leaders.length > 1;
+
+        const counts = new Map();
+        leaders.forEach((r) => counts.set(r.gamertag, (counts.get(r.gamertag) || 0) + 1));
+        const namesText = Array.from(counts.entries())
+          .map(([gt, cnt]) => (cnt > 1 ? `${gt} (${cnt}×)` : gt))
+          .join(', ');
+
+        const tieBadge = isTie
+          ? `<span class="rounded border border-amber-500/40 bg-amber-500/15 px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wider text-amber-300">TIE (${leaders.length}×)</span>`
+          : '';
+
+        const subText = isTie
+          ? `Tied across ${leaders.length} games`
+          : `${leaders[0].date} · ${leaders[0].result || '?'}`;
+
         return `
           <div class="rounded-xl border border-slate-800/80 bg-surface-950/70 p-3.5">
-            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">${def.label}</p>
-            <p class="mt-1 text-2xl font-extrabold tabular-nums ${def.color}">${fmtVal(best[def.key], def.fmt)}</p>
-            <p class="mt-0.5 truncate text-xs font-semibold text-white">${best.gamertag}</p>
-            <p class="text-[10px] text-slate-500 tabular-nums">${best.date} &middot; ${best.result || '?'}</p>
+            <div class="flex items-center justify-between gap-2">
+              <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">${def.label}</p>
+              ${tieBadge}
+            </div>
+            <p class="mt-1 text-2xl font-extrabold tabular-nums ${def.color}">${fmtVal(maxVal, def.fmt)}</p>
+            <p class="mt-0.5 text-xs font-semibold leading-snug text-white">${namesText}</p>
+            <p class="mt-0.5 text-[10px] text-slate-500 tabular-nums">${subText}</p>
           </div>
         `;
       }).join('');
 
       const top10 = [...filteredRows].sort((a, b) => b.gameScore - a.gameScore).slice(0, 10);
-      listContainer.innerHTML = top10.map((g, i) => renderGameLineCard(g, i + 1)).join('');
+      const scoreCounts = new Map();
+      top10.forEach((g) => {
+        const key = g.gameScore.toFixed(1);
+        scoreCounts.set(key, (scoreCounts.get(key) || 0) + 1);
+      });
+
+      let currentRank = 1;
+      listContainer.innerHTML = top10.map((g, i) => {
+        const key = g.gameScore.toFixed(1);
+        if (i > 0 && top10[i - 1].gameScore.toFixed(1) !== key) {
+          currentRank = i + 1;
+        }
+        const label = scoreCounts.get(key) > 1 ? `T-#${currentRank}` : `#${currentRank}`;
+        return renderGameLineCard(g, label);
+      }).join('');
     }
 
     function openTopGamesModal(gamertag) {
