@@ -153,7 +153,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 px-4 py-3 sm:px-5">
           <div>
             <h2 class="text-sm font-bold text-white">Squad Leaderboard &amp; Advanced Splits</h2>
-            <p class="text-xs text-slate-400">Click any column header to sort &middot; Scroll horizontally for all 35 metrics including matchup defense</p>
+            <p class="text-xs text-slate-400">Click any column header to sort &middot; Scroll horizontally for all 34 metrics including matchup defense</p>
           </div>
           <span id="leaderboardCount" class="rounded-md bg-surface-800 px-2.5 py-1 text-xs font-medium text-slate-300 tabular-nums">5 Players</span>
         </div>
@@ -269,7 +269,6 @@
       { key: 'tpPct', label: '3P%', fmt: 'pct' },
       { key: 'ftPct', label: 'FT%', fmt: 'pct' },
       { key: 'tsPct', label: 'TS%', fmt: 'pct' },
-      { key: 'efgPct', label: 'eFG%', fmt: 'pct' },
       { key: 'twoPct', label: '2P%', fmt: 'pct' },
       { key: 'tpar', label: '3PAr', fmt: 'pct' },
       { key: 'usgPct', label: 'USG%', fmt: 'pct' },
@@ -314,7 +313,6 @@
           { key: 'tpPct', label: '3P%', fmt: 'pct', higherBetter: true },
           { key: 'ftPct', label: 'FT%', fmt: 'pct', higherBetter: true },
           { key: 'tsPct', label: 'True Shooting (TS%)', fmt: 'pct', higherBetter: true },
-          { key: 'efgPct', label: 'Effective FG (eFG%)', fmt: 'pct', higherBetter: true },
           { key: 'twoPct', label: '2P%', fmt: 'pct', higherBetter: true },
           { key: 'pps', label: 'Points Per Shot (PPS)', fmt: 'dec2', higherBetter: true }
         ]
@@ -322,7 +320,7 @@
       {
         title: 'Team Share & Efficiency',
         rows: [
-          { key: 'usgPct', label: 'Usage (USG%)', fmt: 'pct', higherBetter: true },
+          { key: 'usgPct', label: 'Usage (USG%)', fmt: 'pct', higherBetter: true, countEdge: false, highlightYellow: true },
           { key: 'ptsShare', label: 'PTS Share%', fmt: 'pct', higherBetter: true },
           { key: 'astShare', label: 'AST Share%', fmt: 'pct', higherBetter: true },
           { key: 'rebShare', label: 'REB Share%', fmt: 'pct', higherBetter: true },
@@ -555,7 +553,6 @@
         const twoPA = Math.max(0, r.fga - r.tpa);
 
         const tsPct = safeDiv(r.pts, 2 * tsa);
-        const efgPct = safeDiv(r.fgm + 0.5 * r.tpm, r.fga);
         const astTo = r.tov > 0 ? r.ast / r.tov : r.ast;
         const gameScore =
           r.pts + 0.4 * r.fgm - 0.7 * r.fga - 0.4 * (r.fta - r.ftm) +
@@ -585,7 +582,7 @@
         return {
           ...r,
           twoPM, twoPA, tsa, possUsed,
-          tsPct, efgPct, astTo, gameScore,
+          tsPct, astTo, gameScore,
           usgPct, ptsShare, astShare, rebShare,
           ptsCreated, tpar, tovPct, pps, twoPct, stocks, defScore,
           oppFgPct, oppTpPct, ptsMargin,
@@ -673,7 +670,6 @@
         tpPct: p.tpa > 0 ? p.tpm / p.tpa : null,
         ftPct: p.fta > 0 ? p.ftm / p.fta : null,
         tsPct: safeDiv(p.pts, 2 * p.tsa),
-        efgPct: safeDiv(p.fgm + 0.5 * p.tpm, p.fga),
         twoPct: p.twoPA > 0 ? p.twoPM / p.twoPA : null,
         tpar: safeDiv(p.tpa, p.fga),
         usgPct: safeDiv(p.possUsed, p.teamPossUsed),
@@ -738,7 +734,7 @@
     function renderTeamSummary(filteredRows) {
       const container = document.getElementById('teamSummary');
       const uniqueGames = new Map();
-      let totalPts = 0, totalAst = 0, totalFgm = 0, totalFga = 0, totalTpm = 0, totalTsa = 0;
+      let totalPts = 0, totalAst = 0, totalFgm = 0, totalFga = 0, totalTsa = 0;
 
       filteredRows.forEach((r) => {
         if (!uniqueGames.has(r.date)) uniqueGames.set(r.date, r.result);
@@ -746,7 +742,6 @@
         totalAst += r.ast;
         totalFgm += r.fgm;
         totalFga += r.fga;
-        totalTpm += r.tpm;
         totalTsa += r.tsa;
       });
 
@@ -754,7 +749,7 @@
       const wins = Array.from(uniqueGames.values()).filter((res) => res === 'W').length;
       const losses = Array.from(uniqueGames.values()).filter((res) => res === 'L').length;
       const teamTs = safeDiv(totalPts, 2 * totalTsa);
-      const teamEfg = safeDiv(totalFgm + 0.5 * totalTpm, totalFga);
+      const teamFg = safeDiv(totalFgm, totalFga);
 
       const stats = [
         { label: 'Games Logged', value: gamesCount, sub: state.selectedPos === 'All' ? 'All positions' : `Pos: ${state.selectedPos}` },
@@ -762,7 +757,7 @@
         { label: 'Team PPG', value: gamesCount ? (totalPts / gamesCount).toFixed(1) : '—', sub: `${totalPts} total pts` },
         { label: 'Team APG', value: gamesCount ? (totalAst / gamesCount).toFixed(1) : '—', sub: `${totalAst} total ast` },
         { label: 'Team TS%', value: gamesCount ? fmtVal(teamTs, 'pct') : '—', sub: 'True Shooting' },
-        { label: 'Team eFG%', value: gamesCount ? fmtVal(teamEfg, 'pct') : '—', sub: 'Effective FG%' }
+        { label: 'Team FG%', value: gamesCount ? fmtVal(teamFg, 'pct') : '—', sub: `${totalFgm}/${totalFga} FG` }
       ];
 
       container.innerHTML = stats.map((s) => `
@@ -824,12 +819,11 @@
 
             <div class="mt-4">
               <p class="mb-2 text-[10px] font-bold uppercase tracking-wider text-slate-500">Shooting Splits</p>
-              <div class="grid grid-cols-4 gap-y-2.5 gap-x-2 text-xs tabular-nums sm:grid-cols-7">
+              <div class="grid grid-cols-3 gap-y-2.5 gap-x-2 text-xs tabular-nums sm:grid-cols-6">
                 <div><span class="block text-[10px] text-slate-400">FG%</span><span class="font-semibold text-slate-100">${fmtVal(p.fgPct, 'pct')}</span></div>
                 <div><span class="block text-[10px] text-slate-400">3P%</span><span class="font-semibold text-slate-100">${fmtVal(p.tpPct, 'pct')}</span></div>
                 <div><span class="block text-[10px] text-slate-400">FT%</span><span class="font-semibold text-slate-100">${fmtVal(p.ftPct, 'pct')}</span></div>
                 <div><span class="block text-[10px] text-slate-400">TS%</span><span class="font-bold text-sky-300">${fmtVal(p.tsPct, 'pct')}</span></div>
-                <div><span class="block text-[10px] text-slate-400">eFG%</span><span class="font-semibold text-slate-100">${fmtVal(p.efgPct, 'pct')}</span></div>
                 <div><span class="block text-[10px] text-slate-400">2P%</span><span class="font-semibold text-slate-100">${fmtVal(p.twoPct, 'pct')}</span></div>
                 <div><span class="block text-[10px] text-slate-400">3PAr</span><span class="font-semibold text-slate-100">${fmtVal(p.tpar, 'pct')}</span></div>
               </div>
@@ -981,12 +975,18 @@
               winA = vA < vB;
               winB = vB < vA;
             }
-            if (winA) aWins++;
-            if (winB) bWins++;
+            if (r.countEdge !== false) {
+              if (winA) aWins++;
+              if (winB) bWins++;
+            }
           }
 
-          const clsA = winA ? 'font-extrabold text-emerald-400 bg-emerald-500/10 rounded-lg' : 'font-semibold text-slate-300';
-          const clsB = winB ? 'font-extrabold text-emerald-400 bg-emerald-500/10 rounded-lg' : 'font-semibold text-slate-300';
+          const winCls = r.highlightYellow
+            ? 'font-extrabold text-amber-300 bg-amber-500/15 rounded-lg'
+            : 'font-extrabold text-emerald-400 bg-emerald-500/10 rounded-lg';
+
+          const clsA = winA ? winCls : 'font-semibold text-slate-300';
+          const clsB = winB ? winCls : 'font-semibold text-slate-300';
 
           return `
             <div class="grid grid-cols-3 items-center gap-2 border-b border-slate-800/60 py-2.5 text-xs tabular-nums sm:text-sm">
