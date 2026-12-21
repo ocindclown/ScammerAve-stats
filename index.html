@@ -216,6 +216,26 @@
 
   </main>
 
+  <!-- TOP 5 GAMES MODAL -->
+  <div id="topGamesModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="topGamesTitle">
+    <div class="flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-slate-700 bg-surface-900 shadow-2xl">
+      <div class="flex items-start justify-between gap-4 border-b border-slate-800 bg-surface-850 px-5 py-4">
+        <div>
+          <p class="text-[11px] font-bold uppercase tracking-wider text-sky-400">Top 5 Games (by Game Score)</p>
+          <h2 id="topGamesTitle" class="mt-0.5 text-xl font-extrabold text-white">Player</h2>
+          <p id="topGamesSubtitle" class="mt-0.5 text-xs text-slate-400"></p>
+        </div>
+        <button id="closeTopGamesBtn" type="button" aria-label="Close modal" class="rounded-lg border border-slate-700 bg-surface-800 p-1.5 text-slate-300 transition hover:border-slate-500 hover:text-white">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div id="topGamesBody" class="custom-scroll overflow-y-auto p-5"></div>
+    </div>
+  </div>
+
   <!-- FOOTER -->
   <footer class="mx-auto mt-8 max-w-[1600px] border-t border-slate-800/60 px-4 py-6 text-center text-xs text-slate-500 sm:px-6 lg:px-8">
     NBA 2K27 Squad Stats &middot; Powered by automated Xbox OneDrive &rarr; Gemini &rarr; Google Sheets pipeline
@@ -820,6 +840,91 @@
       `).join('');
     }
 
+    function openTopGamesModal(gamertag) {
+      const modal = document.getElementById('topGamesModal');
+      const title = document.getElementById('topGamesTitle');
+      const subtitle = document.getElementById('topGamesSubtitle');
+      const body = document.getElementById('topGamesBody');
+
+      const playerGames = getFilteredRows()
+        .filter((r) => r.gamertag === gamertag)
+        .sort((a, b) => b.gameScore - a.gameScore)
+        .slice(0, 5);
+
+      const posNote = state.selectedPos === 'All' ? 'all positions' : `${state.selectedPos} games only`;
+      title.textContent = gamertag;
+      subtitle.textContent = `Showing top ${playerGames.length} game${playerGames.length === 1 ? '' : 's'} (${posNote})`;
+
+      if (!playerGames.length) {
+        body.innerHTML = `<div class="rounded-xl border border-dashed border-slate-700 bg-surface-950/60 p-8 text-center text-sm text-slate-400">No games found for ${gamertag}.</div>`;
+      } else {
+        body.innerHTML = `<div class="space-y-3">` + playerGames.map((g, i) => {
+          const resClass = g.result === 'W'
+            ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
+            : g.result === 'L'
+              ? 'border-rose-500/40 bg-rose-500/15 text-rose-300'
+              : 'border-slate-600 bg-slate-800 text-slate-300';
+          const flagBadge = g.ddTdFlag
+            ? `<span class="rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-bold text-amber-300">${g.ddTdFlag}</span>`
+            : '';
+
+          return `
+            <div class="rounded-xl border border-slate-800 bg-surface-950/80 p-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-2.5">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="rounded-md bg-sky-500/20 px-2 py-0.5 text-xs font-extrabold text-sky-300">#${i + 1}</span>
+                  <span class="rounded-md border px-2 py-0.5 text-xs font-extrabold ${resClass}">${g.result || '?'}</span>
+                  <span class="text-xs font-semibold text-slate-300 tabular-nums">${g.date}</span>
+                  ${g.pos ? `<span class="rounded bg-surface-800 px-1.5 py-0.5 text-[10px] font-bold text-slate-300">${g.pos}</span>` : ''}
+                  <span class="rounded border px-1.5 py-0.5 text-[10px] font-bold ${gradeBadgeClass(g.grade)}">${g.grade || '—'}</span>
+                  ${flagBadge}
+                </div>
+                <div class="text-right tabular-nums">
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">GmSc </span>
+                  <span class="text-base font-extrabold text-sky-400">${fmtVal(g.gameScore, 'dec1')}</span>
+                </div>
+              </div>
+
+              <div class="mt-3 grid grid-cols-3 gap-2 text-center text-xs tabular-nums sm:grid-cols-6">
+                <div class="rounded-lg bg-surface-900 px-2 py-1.5"><span class="block text-[10px] text-slate-500">PTS</span><span class="font-extrabold text-white">${g.pts}</span></div>
+                <div class="rounded-lg bg-surface-900 px-2 py-1.5"><span class="block text-[10px] text-slate-500">REB</span><span class="font-bold text-slate-100">${g.reb}</span></div>
+                <div class="rounded-lg bg-surface-900 px-2 py-1.5"><span class="block text-[10px] text-slate-500">AST</span><span class="font-bold text-slate-100">${g.ast}</span></div>
+                <div class="rounded-lg bg-surface-900 px-2 py-1.5"><span class="block text-[10px] text-slate-500">STL</span><span class="font-bold text-slate-100">${g.stl}</span></div>
+                <div class="rounded-lg bg-surface-900 px-2 py-1.5"><span class="block text-[10px] text-slate-500">BLK</span><span class="font-bold text-slate-100">${g.blk}</span></div>
+                <div class="rounded-lg bg-surface-900 px-2 py-1.5"><span class="block text-[10px] text-slate-500">TOV</span><span class="font-bold text-slate-100">${g.tov}</span></div>
+              </div>
+
+              <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400 tabular-nums">
+                <div class="flex flex-wrap gap-x-3 gap-y-1">
+                  <span>FG <strong class="text-slate-200">${g.fgm}/${g.fga}</strong></span>
+                  <span>3PT <strong class="text-slate-200">${g.tpm}/${g.tpa}</strong></span>
+                  <span>FT <strong class="text-slate-200">${g.ftm}/${g.fta}</strong></span>
+                  <span>TS% <strong class="text-sky-300">${fmtVal(g.tsPct, 'pct')}</strong></span>
+                  <span>USG% <strong class="text-amber-300">${fmtVal(g.usgPct, 'pct')}</strong></span>
+                  <span>DEF <strong class="text-indigo-300">${fmtVal(g.defScore, 'dec1')}</strong></span>
+                </div>
+                ${g.hasOpp && g.oppPts !== null ? `
+                  <div class="flex items-center gap-2">
+                    <span>vs <strong class="text-slate-200">${g.oppGt || 'OPP'}</strong>: ${g.oppPts} PTS</span>
+                    <span class="font-bold ${marginColorClass(g.ptsMargin)}">(${fmtVal(g.ptsMargin, 'signed1')})</span>
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+          `;
+        }).join('') + `</div>`;
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeTopGamesModal() {
+      const modal = document.getElementById('topGamesModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
     function renderPlayerCards(players) {
       const grid = document.getElementById('playerCardsGrid');
       const empty = document.getElementById('cardsEmptyState');
@@ -839,11 +944,11 @@
         const ddBadge = p.dd > 0 ? `<span class="rounded-md border border-sky-400/40 bg-sky-500/15 px-2 py-0.5 text-[10px] font-bold text-sky-300">DD &times;${p.dd}</span>` : '';
 
         return `
-          <article class="flex flex-col rounded-2xl border border-slate-800 bg-surface-900 p-5 shadow-lg transition hover:border-slate-700">
+          <article data-player-card="${p.gamertag}" tabindex="0" role="button" aria-label="View top 5 games for ${p.gamertag}" class="group flex cursor-pointer flex-col rounded-2xl border border-slate-800 bg-surface-900 p-5 shadow-lg transition hover:border-sky-500/60 hover:bg-surface-850/90 focus:border-sky-500 focus:outline-none">
             <div class="flex items-start justify-between gap-3">
               <div>
                 <div class="flex flex-wrap items-center gap-2">
-                  <h3 class="text-lg font-extrabold tracking-tight text-white">${p.gamertag}</h3>
+                  <h3 class="text-lg font-extrabold tracking-tight text-white transition group-hover:text-sky-300">${p.gamertag}</h3>
                   ${tdBadge}${ddBadge}
                 </div>
                 <div class="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-400 tabular-nums">
@@ -909,9 +1014,24 @@
                 <div class="rounded-lg bg-surface-850 px-2 py-1.5"><span class="block text-[10px] text-slate-400">OPP 3P%</span><span class="font-semibold text-slate-100">${fmtVal(p.oppTpPct, 'pct')}</span></div>
               </div>
             </div>
+
+            <div class="mt-3 flex items-center justify-end text-[11px] font-semibold text-slate-500 transition group-hover:text-sky-400">
+              <span>Click for Top 5 Games &rarr;</span>
+            </div>
           </article>
         `;
       }).join('');
+
+      grid.querySelectorAll('[data-player-card]').forEach((card) => {
+        const gt = card.getAttribute('data-player-card');
+        card.addEventListener('click', () => openTopGamesModal(gt));
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            openTopGamesModal(gt);
+          }
+        });
+      });
     }
 
     function renderLeaderboard(players) {
@@ -1307,6 +1427,14 @@
       state.compareA = state.compareB;
       state.compareB = tmp;
       renderCompare(aggregatePlayers(getFilteredRows()));
+    });
+
+    document.getElementById('closeTopGamesBtn').addEventListener('click', closeTopGamesModal);
+    document.getElementById('topGamesModal').addEventListener('click', (e) => {
+      if (e.target.id === 'topGamesModal') closeTopGamesModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeTopGamesModal();
     });
 
     document.getElementById('refreshBtn').addEventListener('click', fetchSheetData);
