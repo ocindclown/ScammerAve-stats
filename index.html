@@ -62,7 +62,6 @@
   <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-surface-900/90 backdrop-blur-md">
     <div class="mx-auto max-w-[1600px] px-4 py-3.5 sm:px-6 lg:px-8">
       <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <!-- Brand & Status -->
         <div class="flex flex-wrap items-center gap-3">
           <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-sky-500 to-blue-700 shadow-lg shadow-sky-500/20">
             <svg class="h-5 w-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -86,7 +85,6 @@
           </div>
         </div>
 
-        <!-- Action Buttons (Manual Refresh Only) -->
         <div class="flex items-center gap-2">
           <button id="refreshBtn" type="button" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-surface-800 px-3.5 py-2 text-xs font-semibold text-slate-200 transition hover:border-sky-500/50 hover:bg-surface-700 active:scale-[0.98]">
             <svg id="refreshIcon" class="h-3.5 w-3.5 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -103,18 +101,20 @@
   <!-- MAIN CONTENT -->
   <main class="mx-auto max-w-[1600px] px-4 py-6 sm:px-6 lg:px-8">
 
-    <!-- TEAM SUMMARY STRIP (4 Slightly Larger Cards) -->
+    <!-- TEAM SUMMARY STRIP (4 Larger Cards) -->
     <section id="teamSummary" class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"></section>
 
     <!-- CONTROLS ROW: TABS + POSITION FILTER PILLS -->
     <section class="mb-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-      <!-- Navigation Tabs -->
       <div class="inline-flex w-full flex-wrap rounded-xl border border-slate-800 bg-surface-900 p-1 sm:w-auto" role="tablist">
         <button data-tab="cards" class="tab-btn flex-1 rounded-lg bg-sky-500 px-4 py-2 text-sm font-semibold text-white shadow-sm transition sm:flex-none">
           Player Cards
         </button>
         <button data-tab="leaderboard" class="tab-btn flex-1 rounded-lg px-4 py-2 text-sm font-semibold text-slate-400 transition hover:text-white sm:flex-none">
           Leaderboard Table
+        </button>
+        <button data-tab="top10" class="tab-btn flex-1 rounded-lg px-4 py-2 text-sm font-semibold text-slate-400 transition hover:text-white sm:flex-none">
+          Top 10
         </button>
         <button data-tab="compare" class="tab-btn flex-1 rounded-lg px-4 py-2 text-sm font-semibold text-slate-400 transition hover:text-white sm:flex-none">
           Compare
@@ -127,7 +127,6 @@
         </button>
       </div>
 
-      <!-- Position Filter Pills -->
       <div class="flex flex-wrap items-center gap-2">
         <span class="mr-1 text-xs font-semibold uppercase tracking-wider text-slate-500">Position:</span>
         <div id="posFilterGroup" class="flex flex-wrap gap-1.5">
@@ -141,24 +140,24 @@
       </div>
     </section>
 
-    <!-- TAB 1: PLAYER CARDS -->
+    <!-- TAB 1: PLAYER CARDS (MIN 3 GP) -->
     <section id="tab-cards" class="tab-panel">
       <div id="playerCardsGrid" class="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3"></div>
       <div id="cardsEmptyState" class="hidden rounded-2xl border border-dashed border-slate-700 bg-surface-900/60 p-12 text-center">
-        <p class="text-base font-semibold text-slate-200">No games found for this position</p>
-        <p class="mt-1 text-sm text-slate-400">Assign player positions in Column E of your Google Sheet, or switch back to <strong class="text-sky-400">All</strong>.</p>
+        <p class="text-base font-semibold text-slate-200">No players with 3+ games found for this position</p>
+        <p class="mt-1 text-sm text-slate-400">Try switching back to <strong class="text-sky-400">All</strong>.</p>
       </div>
     </section>
 
-    <!-- TAB 2: LEADERBOARD TABLE -->
+    <!-- TAB 2: LEADERBOARD TABLE (MIN 3 GP) -->
     <section id="tab-leaderboard" class="tab-panel hidden">
       <div class="overflow-hidden rounded-2xl border border-slate-800 bg-surface-900 shadow-xl">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 px-4 py-3 sm:px-5">
           <div>
             <h2 class="text-sm font-bold text-white">Squad Leaderboard &amp; Advanced Splits</h2>
-            <p class="text-xs text-slate-400">Click any column header to sort &middot; Scroll horizontally for all 34 metrics including matchup defense</p>
+            <p class="text-xs text-slate-400">Minimum 3 GP required &middot; Click any column header to sort &middot; Scroll horizontally for all 34 metrics</p>
           </div>
-          <span id="leaderboardCount" class="rounded-md bg-surface-800 px-2.5 py-1 text-xs font-medium text-slate-300 tabular-nums">5 Players</span>
+          <span id="leaderboardCount" class="rounded-md bg-surface-800 px-2.5 py-1 text-xs font-medium text-slate-300 tabular-nums">0 Players</span>
         </div>
         <div class="custom-scroll overflow-x-auto">
           <table class="w-full border-collapse text-left text-xs tabular-nums">
@@ -169,7 +168,33 @@
       </div>
     </section>
 
-    <!-- TAB 3: PLAYER COMPARE -->
+    <!-- TAB 3: TOP 10 GAMES & SINGLE-GAME RECORDS -->
+    <section id="tab-top10" class="tab-panel hidden">
+      <div class="space-y-6">
+        <!-- Single-Game Stat Leaders -->
+        <div class="rounded-2xl border border-slate-800 bg-surface-900 p-5 shadow-xl sm:p-6">
+          <div class="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+            <div>
+              <h2 class="text-base font-extrabold text-white sm:text-lg">Single-Game Stat Leaders</h2>
+              <p class="text-xs text-slate-400">All-time highs across every logged game (updates automatically when you refresh)</p>
+            </div>
+            <span id="recordsPosBadge" class="rounded-md bg-sky-500/15 px-2.5 py-1 text-xs font-bold text-sky-300">All Positions</span>
+          </div>
+          <div id="singleGameRecordsGrid" class="grid grid-cols-2 gap-3 sm:grid-cols-4"></div>
+        </div>
+
+        <!-- Top 10 Games by Game Score -->
+        <div class="rounded-2xl border border-slate-800 bg-surface-900 p-5 shadow-xl sm:p-6">
+          <div class="mb-4 border-b border-slate-800 pb-3">
+            <h2 class="text-base font-extrabold text-white sm:text-lg">Top 10 Single-Game Performances</h2>
+            <p class="text-xs text-slate-400">Highest Game Score lines out of every game in the database</p>
+          </div>
+          <div id="top10GamesList" class="space-y-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: PLAYER COMPARE -->
     <section id="tab-compare" class="tab-panel hidden">
       <div class="overflow-hidden rounded-2xl border border-slate-800 bg-surface-900 shadow-xl">
         <div class="border-b border-slate-800 bg-surface-850/70 p-4 sm:p-5">
@@ -198,12 +223,12 @@
       </div>
     </section>
 
-    <!-- TAB 4: GAME LOG -->
+    <!-- TAB 5: GAME LOG -->
     <section id="tab-gamelog" class="tab-panel hidden">
       <div id="gameLogList" class="space-y-4"></div>
     </section>
 
-    <!-- TAB 5: STATS GLOSSARY -->
+    <!-- TAB 6: STATS GLOSSARY -->
     <section id="tab-glossary" class="tab-panel hidden">
       <div class="rounded-2xl border border-slate-800 bg-surface-900 p-5 shadow-xl sm:p-6">
         <div class="mb-6 border-b border-slate-800 pb-4">
@@ -243,12 +268,31 @@
 
   <script>
     // =========================================================================
-    // BACKEND SHEET URL (Manual Refresh Only — No Auto-Refresh)
+    // CONFIG & GAMERTAG CLEANUP
     // =========================================================================
     const SHEET_CSV_URL =
       'https://docs.google.com/spreadsheets/d/e/2PACX-1vReUhTGgSTs0EXjrDgZYS4cJVWLX3DeAKnJ-hwJYO2VCURHXVgChtSK2VGV5QNixTvRuXFdWKU9fisF/pub?gid=0&single=true&output=csv';
 
-    // Real initial Rec win preloaded as instant fallback
+    const MIN_GP_THRESHOLD = 3;
+
+    // Client-side alias merge so duplicates never appear separately on the site
+    const TAG_ALIASES = {
+      'i_horseshii': 'IHorseShii',
+      'ihorseshii': 'IHorseShii',
+      'knockyoheadof...': 'KnockYoHeadoFF6X',
+      'knockyoheadoffff6x': 'KnockYoHeadoFF6X',
+      'knockyoheadofff6x': 'KnockYoHeadoFF6X',
+      'trapdadon_': 'TrapDaDon__',
+      'ocindclown': 'OciN D Clown',
+      '0cin d clown': 'OciN D Clown'
+    };
+
+    function cleanGamertag(raw) {
+      const s = String(raw || '').trim();
+      const low = s.toLowerCase();
+      return TAG_ALIASES[low] || s;
+    }
+
     const PRELOADED_ROWS = [
       {
         date: '2026-12-17 19:12', mode: 'Rec', result: 'W', gamertag: 'OciN D Clown', pos: '',
@@ -551,10 +595,11 @@
       const parsed = [];
       for (let i = 1; i < table.length; i++) {
         const r = table[i];
-        const gamertag = (r[idx.gamertag] || '').trim();
+        const rawGt = (r[idx.gamertag] || '').trim();
         const date = (r[idx.date] || '').trim();
-        if (!gamertag || !date) continue;
+        if (!rawGt || !date) continue;
 
+        const gamertag = cleanGamertag(rawGt);
         const oppGt = idx.oppGt >= 0 ? (r[idx.oppGt] || '').trim() : '';
         const oppPts = idx.oppPts >= 0 ? toNullableNum(r[idx.oppPts]) : null;
         const hasOpp = oppPts !== null || oppGt !== '';
@@ -840,6 +885,102 @@
       `).join('');
     }
 
+    function renderGameLineCard(g, rankNum) {
+      const resClass = g.result === 'W'
+        ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
+        : g.result === 'L'
+          ? 'border-rose-500/40 bg-rose-500/15 text-rose-300'
+          : 'border-slate-600 bg-slate-800 text-slate-300';
+      const flagBadge = g.ddTdFlag
+        ? `<span class="rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-bold text-amber-300">${g.ddTdFlag}</span>`
+        : '';
+
+      return `
+        <div class="rounded-xl border border-slate-800 bg-surface-950/80 p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-2.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="rounded-md bg-sky-500/20 px-2 py-0.5 text-xs font-extrabold text-sky-300">#${rankNum}</span>
+              <span class="text-sm font-extrabold text-white">${g.gamertag}</span>
+              <span class="rounded-md border px-2 py-0.5 text-xs font-extrabold ${resClass}">${g.result || '?'}</span>
+              <span class="text-xs font-semibold text-slate-400 tabular-nums">${g.date}</span>
+              ${g.pos ? `<span class="rounded bg-surface-800 px-1.5 py-0.5 text-[10px] font-bold text-slate-300">${g.pos}</span>` : ''}
+              <span class="rounded border px-1.5 py-0.5 text-[10px] font-bold ${gradeBadgeClass(g.grade)}">${g.grade || '—'}</span>
+              ${flagBadge}
+            </div>
+            <div class="text-right tabular-nums">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">GmSc </span>
+              <span class="text-base font-extrabold text-sky-400">${fmtVal(g.gameScore, 'dec1')}</span>
+            </div>
+          </div>
+
+          <div class="mt-3 grid grid-cols-3 gap-2 text-center text-xs tabular-nums sm:grid-cols-6">
+            <div class="rounded-lg bg-surface-900 px-2 py-1.5"><span class="block text-[10px] text-slate-500">PTS</span><span class="font-extrabold text-white">${g.pts}</span></div>
+            <div class="rounded-lg bg-surface-900 px-2 py-1.5"><span class="block text-[10px] text-slate-500">REB</span><span class="font-bold text-slate-100">${g.reb}</span></div>
+            <div class="rounded-lg bg-surface-900 px-2 py-1.5"><span class="block text-[10px] text-slate-500">AST</span><span class="font-bold text-slate-100">${g.ast}</span></div>
+            <div class="rounded-lg bg-surface-900 px-2 py-1.5"><span class="block text-[10px] text-slate-500">STL</span><span class="font-bold text-slate-100">${g.stl}</span></div>
+            <div class="rounded-lg bg-surface-900 px-2 py-1.5"><span class="block text-[10px] text-slate-500">BLK</span><span class="font-bold text-slate-100">${g.blk}</span></div>
+            <div class="rounded-lg bg-surface-900 px-2 py-1.5"><span class="block text-[10px] text-slate-500">TOV</span><span class="font-bold text-slate-100">${g.tov}</span></div>
+          </div>
+
+          <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400 tabular-nums">
+            <div class="flex flex-wrap gap-x-3 gap-y-1">
+              <span>FG <strong class="text-slate-200">${g.fgm}/${g.fga}</strong></span>
+              <span>3PT <strong class="text-slate-200">${g.tpm}/${g.tpa}</strong></span>
+              <span>FT <strong class="text-slate-200">${g.ftm}/${g.fta}</strong></span>
+              <span>TS% <strong class="text-sky-300">${fmtVal(g.tsPct, 'pct')}</strong></span>
+              <span>USG% <strong class="text-amber-300">${fmtVal(g.usgPct, 'pct')}</strong></span>
+              <span>DEF <strong class="text-indigo-300">${fmtVal(g.defScore, 'dec1')}</strong></span>
+            </div>
+            ${g.hasOpp && g.oppPts !== null ? `
+              <div class="flex items-center gap-2">
+                <span>vs <strong class="text-slate-200">${g.oppGt || 'OPP'}</strong>: ${g.oppPts} PTS</span>
+                <span class="font-bold ${marginColorClass(g.ptsMargin)}">(${fmtVal(g.ptsMargin, 'signed1')})</span>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTop10(filteredRows) {
+      const recordsGrid = document.getElementById('singleGameRecordsGrid');
+      const listContainer = document.getElementById('top10GamesList');
+      const badge = document.getElementById('recordsPosBadge');
+      badge.textContent = state.selectedPos === 'All' ? 'All Positions' : `${state.selectedPos} Only`;
+
+      if (!filteredRows.length) {
+        recordsGrid.innerHTML = `<div class="col-span-full py-6 text-center text-sm text-slate-400">No games found for this position filter.</div>`;
+        listContainer.innerHTML = '';
+        return;
+      }
+
+      const recordDefs = [
+        { label: 'Points', key: 'pts', fmt: 'int', color: 'text-white' },
+        { label: 'Rebounds', key: 'reb', fmt: 'int', color: 'text-emerald-300' },
+        { label: 'Assists', key: 'ast', fmt: 'int', color: 'text-sky-300' },
+        { label: 'Steals', key: 'stl', fmt: 'int', color: 'text-amber-300' },
+        { label: 'Blocks', key: 'blk', fmt: 'int', color: 'text-violet-300' },
+        { label: '3-Pointers Made', key: 'tpm', fmt: 'int', color: 'text-cyan-300' },
+        { label: 'DEF Score', key: 'defScore', fmt: 'dec1', color: 'text-indigo-300' },
+        { label: 'Game Score', key: 'gameScore', fmt: 'dec1', color: 'text-sky-400' }
+      ];
+
+      recordsGrid.innerHTML = recordDefs.map((def) => {
+        const best = filteredRows.reduce((max, r) => (r[def.key] > max[def.key] ? r : max), filteredRows[0]);
+        return `
+          <div class="rounded-xl border border-slate-800/80 bg-surface-950/70 p-3.5">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">${def.label}</p>
+            <p class="mt-1 text-2xl font-extrabold tabular-nums ${def.color}">${fmtVal(best[def.key], def.fmt)}</p>
+            <p class="mt-0.5 truncate text-xs font-semibold text-white">${best.gamertag}</p>
+            <p class="text-[10px] text-slate-500 tabular-nums">${best.date} &middot; ${best.result || '?'}</p>
+          </div>
+        `;
+      }).join('');
+
+      const top10 = [...filteredRows].sort((a, b) => b.gameScore - a.gameScore).slice(0, 10);
+      listContainer.innerHTML = top10.map((g, i) => renderGameLineCard(g, i + 1)).join('');
+    }
+
     function openTopGamesModal(gamertag) {
       const modal = document.getElementById('topGamesModal');
       const title = document.getElementById('topGamesTitle');
@@ -858,61 +999,7 @@
       if (!playerGames.length) {
         body.innerHTML = `<div class="rounded-xl border border-dashed border-slate-700 bg-surface-950/60 p-8 text-center text-sm text-slate-400">No games found for ${gamertag}.</div>`;
       } else {
-        body.innerHTML = `<div class="space-y-3">` + playerGames.map((g, i) => {
-          const resClass = g.result === 'W'
-            ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
-            : g.result === 'L'
-              ? 'border-rose-500/40 bg-rose-500/15 text-rose-300'
-              : 'border-slate-600 bg-slate-800 text-slate-300';
-          const flagBadge = g.ddTdFlag
-            ? `<span class="rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-bold text-amber-300">${g.ddTdFlag}</span>`
-            : '';
-
-          return `
-            <div class="rounded-xl border border-slate-800 bg-surface-950/80 p-4">
-              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-2.5">
-                <div class="flex flex-wrap items-center gap-2">
-                  <span class="rounded-md bg-sky-500/20 px-2 py-0.5 text-xs font-extrabold text-sky-300">#${i + 1}</span>
-                  <span class="rounded-md border px-2 py-0.5 text-xs font-extrabold ${resClass}">${g.result || '?'}</span>
-                  <span class="text-xs font-semibold text-slate-300 tabular-nums">${g.date}</span>
-                  ${g.pos ? `<span class="rounded bg-surface-800 px-1.5 py-0.5 text-[10px] font-bold text-slate-300">${g.pos}</span>` : ''}
-                  <span class="rounded border px-1.5 py-0.5 text-[10px] font-bold ${gradeBadgeClass(g.grade)}">${g.grade || '—'}</span>
-                  ${flagBadge}
-                </div>
-                <div class="text-right tabular-nums">
-                  <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">GmSc </span>
-                  <span class="text-base font-extrabold text-sky-400">${fmtVal(g.gameScore, 'dec1')}</span>
-                </div>
-              </div>
-
-              <div class="mt-3 grid grid-cols-3 gap-2 text-center text-xs tabular-nums sm:grid-cols-6">
-                <div class="rounded-lg bg-surface-900 px-2 py-1.5"><span class="block text-[10px] text-slate-500">PTS</span><span class="font-extrabold text-white">${g.pts}</span></div>
-                <div class="rounded-lg bg-surface-900 px-2 py-1.5"><span class="block text-[10px] text-slate-500">REB</span><span class="font-bold text-slate-100">${g.reb}</span></div>
-                <div class="rounded-lg bg-surface-900 px-2 py-1.5"><span class="block text-[10px] text-slate-500">AST</span><span class="font-bold text-slate-100">${g.ast}</span></div>
-                <div class="rounded-lg bg-surface-900 px-2 py-1.5"><span class="block text-[10px] text-slate-500">STL</span><span class="font-bold text-slate-100">${g.stl}</span></div>
-                <div class="rounded-lg bg-surface-900 px-2 py-1.5"><span class="block text-[10px] text-slate-500">BLK</span><span class="font-bold text-slate-100">${g.blk}</span></div>
-                <div class="rounded-lg bg-surface-900 px-2 py-1.5"><span class="block text-[10px] text-slate-500">TOV</span><span class="font-bold text-slate-100">${g.tov}</span></div>
-              </div>
-
-              <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400 tabular-nums">
-                <div class="flex flex-wrap gap-x-3 gap-y-1">
-                  <span>FG <strong class="text-slate-200">${g.fgm}/${g.fga}</strong></span>
-                  <span>3PT <strong class="text-slate-200">${g.tpm}/${g.tpa}</strong></span>
-                  <span>FT <strong class="text-slate-200">${g.ftm}/${g.fta}</strong></span>
-                  <span>TS% <strong class="text-sky-300">${fmtVal(g.tsPct, 'pct')}</strong></span>
-                  <span>USG% <strong class="text-amber-300">${fmtVal(g.usgPct, 'pct')}</strong></span>
-                  <span>DEF <strong class="text-indigo-300">${fmtVal(g.defScore, 'dec1')}</strong></span>
-                </div>
-                ${g.hasOpp && g.oppPts !== null ? `
-                  <div class="flex items-center gap-2">
-                    <span>vs <strong class="text-slate-200">${g.oppGt || 'OPP'}</strong>: ${g.oppPts} PTS</span>
-                    <span class="font-bold ${marginColorClass(g.ptsMargin)}">(${fmtVal(g.ptsMargin, 'signed1')})</span>
-                  </div>
-                ` : ''}
-              </div>
-            </div>
-          `;
-        }).join('') + `</div>`;
+        body.innerHTML = `<div class="space-y-3">` + playerGames.map((g, i) => renderGameLineCard(g, i + 1)).join('') + `</div>`;
       }
 
       modal.classList.remove('hidden');
@@ -1038,7 +1125,7 @@
       const head = document.getElementById('leaderboardHead');
       const body = document.getElementById('leaderboardBody');
       const count = document.getElementById('leaderboardCount');
-      count.textContent = `${players.length} Player${players.length === 1 ? '' : 's'}`;
+      count.textContent = `${players.length} Player${players.length === 1 ? '' : 's'} (3+ GP)`;
 
       head.innerHTML = `<tr>` + LEADERBOARD_COLS.map((c) => {
         const isSorted = state.sortKey === c.key;
@@ -1064,7 +1151,7 @@
       });
 
       if (!sorted.length) {
-        body.innerHTML = `<tr><td colspan="${LEADERBOARD_COLS.length}" class="px-6 py-10 text-center text-sm text-slate-400">No players match the selected position filter.</td></tr>`;
+        body.innerHTML = `<tr><td colspan="${LEADERBOARD_COLS.length}" class="px-6 py-10 text-center text-sm text-slate-400">No players with 3+ games match the selected position filter.</td></tr>`;
         return;
       }
 
@@ -1319,12 +1406,14 @@
     function renderAll() {
       state.enrichedRows = enrichGameRows(state.rawRows);
       const filteredRows = getFilteredRows();
-      const players = aggregatePlayers(filteredRows);
+      const allPlayers = aggregatePlayers(filteredRows);
+      const qualifiedPlayers = allPlayers.filter((p) => p.gp >= MIN_GP_THRESHOLD);
 
       renderTeamSummary(filteredRows);
-      renderPlayerCards(players);
-      renderLeaderboard(players);
-      renderCompare(players);
+      renderPlayerCards(qualifiedPlayers);
+      renderLeaderboard(qualifiedPlayers);
+      renderTop10(filteredRows);
+      renderCompare(allPlayers);
       renderGameLog(filteredRows);
       renderGlossary();
     }
