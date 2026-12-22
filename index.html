@@ -179,7 +179,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 px-4 py-3 sm:px-5">
             <div>
               <h2 class="text-sm font-bold text-white sm:text-base">Squad On/Off (With vs. Without)</h2>
-              <p class="text-xs text-slate-400">Click any column header to sort &middot; Game-level team performance when each player plays (ON) vs. sits out (OFF) &middot; Min 3 GP</p>
+              <p class="text-xs text-slate-400">Use the dropdown next to a player to filter only their games at that position &middot; Click any column header to sort &middot; Min 3 GP</p>
             </div>
             <span id="onOffGameCount" class="rounded-md bg-surface-800 px-2.5 py-1 text-xs font-medium text-slate-300 tabular-nums">0 Games</span>
           </div>
@@ -335,6 +335,7 @@
     const MIN_DUO_GP = 10;
 
     const POS_ORDER = { PG: 0, SG: 1, SF: 2, PF: 3, C: 4 };
+    const POS_LIST = ['PG', 'SG', 'SF', 'PF', 'C'];
 
     const TAG_ALIASES = {
       'i_horseshii': 'IHorseShii',
@@ -435,13 +436,13 @@
       { key: 'onWinPct', label: 'ON Win%' },
       { key: 'onOrtg', label: 'ON ORTG' },
       { key: 'onDrtg', label: 'ON DRTG' },
-      { key: 'onMargin', label: 'ON Margin' },
-      { key: 'onTsPct', label: 'ON TS%' },
+      { key: 'onNetRtg', label: 'ON Net Rtg' },
       { key: 'offGp', label: 'OFF GP', borderLeft: true },
       { key: 'offWinPct', label: 'OFF Win%' },
-      { key: 'offMargin', label: 'OFF Margin' },
+      { key: 'offNetRtg', label: 'OFF Net Rtg' },
       { key: 'winDiff', label: 'Win% Diff', borderLeft: true },
-      { key: 'netDiff', label: 'Net Diff' }
+      { key: 'netDiff', label: 'Net Diff' },
+      { key: 'netRtgDiff', label: 'Net Rtg Diff' }
     ];
 
     const LINEUP5_STAT_COLS = [
@@ -566,8 +567,8 @@
       {
         title: 'Lineups & On/Off',
         items: [
-          { name: 'ON / OFF Splits', desc: 'Game-level team performance in games a player played (ON) vs. missed (OFF).' },
-          { name: 'Win% Diff / Net Diff', desc: 'Difference between ON and OFF games (ON − OFF). Positive values indicate stronger team results when that player plays.' },
+          { name: 'ON / OFF Splits', desc: 'Game-level team performance in games a player played (ON, optionally filtered to a single position via their row dropdown) vs. all other games (OFF).' },
+          { name: 'Win% Diff / Net Diff / Net Rtg Diff', desc: 'Differences between ON and OFF games (ON − OFF). Net Diff is raw point margin per game; Net Rtg Diff is efficiency differential per 100 possessions.' },
           { name: '5-Man Lineups', desc: 'Exact 5-player combinations displayed in PG-SG-SF-PF-C order (minimum 5 games played together).' },
           { name: 'ORTG (Offensive Rating)', desc: 'Points scored per 100 estimated team possessions.', formula: '100 × (Team PTS ÷ (FGA − OREB + TOV + 0.44 × FTA))' },
           { name: 'DRTG (Defensive Rating)', desc: 'Points allowed per 100 estimated team possessions (tracked matchup games only).', formula: '100 × (OPP PTS ÷ Possessions)' },
@@ -584,8 +585,9 @@
       activeTab: 'cards',
       sortKey: 'gameScore',
       sortDir: 'desc',
-      onOffSortKey: 'winDiff',
+      onOffSortKey: 'netDiff',
       onOffSortDir: 'desc',
+      onOffPosFilters: {},
       lineups5SortKey: 'netRtg',
       lineups5SortDir: 'desc',
       duosSortKey: 'winPct',
@@ -1102,32 +1104,58 @@
       const games = buildGameObjects(allEnrichedRows);
       document.getElementById('onOffGameCount').textContent = `${games.length} Game${games.length === 1 ? '' : 's'}`;
 
-      // 1. Squad On/Off (Sortable)
-      const playerSet = new Set();
-      games.forEach((g) => g.players.forEach((p) => playerSet.add(p)));
+      // 1. Squad On/Off (Per-player position dropdown + Net Rtg + raw Net Diff)
+      const playerPositionsMap = new Map();
+      games.forEach((g) => {
+        g.entries.forEach((e) => {
+          if (!playerPositionsMap.has(e.gamertag)) playerPositionsMap.set(e.gamertag, new Set());
+          if (e.pos && POS_LIST.includes(e.pos)) playerPositionsMap.get(e.gamertag).add(e.pos);
+        });
+      });
 
-      const onOffRaw = Array.from(playerSet).map((gt) => {
-        const onGames = games.filter((g) => g.players.has(gt));
-        const offGames = games.filter((g) => !g.players.has(gt));
+      const onOffRaw = Array.from(playerPositionsMap.keys()).map((gt) => {
+        const allPlayerGames = games.filter((g) => g.players.has(gt));
+        const totalGp = allPlayerGames.length;
+        const posSet = playerPositionsMap.get(gt);
+        const availablePositions = POS_LIST.filter((p) => posSet.has(p));
+
+        let selPos = state.onOffPosFilters[gt] || 'All';
+        if (selPos !== 'All' && !availablePositions.includes(selPos)) {
+          selPos = 'All';
+          state.onOffPosFilters[gt] = 'All';
+        }
+
+        const isMatch = (g) => {
+          if (selPos === 'All') return g.players.has(gt);
+          return g.entries.some((e) => e.gamertag === gt && e.pos === selPos);
+        };
+
+        const onGames = games.filter((g) => isMatch(g));
+        const offGames = games.filter((g) => !isMatch(g));
         const on = summarizeGameBucket(onGames);
         const off = summarizeGameBucket(offGames);
         const winDiff = (on.winPct !== null && off.winPct !== null) ? on.winPct - off.winPct : null;
         const netDiff = (on.margin !== null && off.margin !== null) ? on.margin - off.margin : null;
+        const netRtgDiff = (on.netRtg !== null && off.netRtg !== null) ? on.netRtg - off.netRtg : null;
+
         return {
           gt,
+          totalGp,
+          selPos,
+          availablePositions,
           onGp: on.gp,
           onWinPct: on.winPct,
           onOrtg: on.ortg,
           onDrtg: on.drtg,
-          onMargin: on.margin,
-          onTsPct: on.tsPct,
+          onNetRtg: on.netRtg,
           offGp: off.gp,
           offWinPct: off.winPct,
-          offMargin: off.margin,
+          offNetRtg: off.netRtg,
           winDiff,
-          netDiff
+          netDiff,
+          netRtgDiff
         };
-      }).filter((r) => r.onGp >= MIN_GP_THRESHOLD);
+      }).filter((r) => r.totalGp >= MIN_GP_THRESHOLD);
 
       const onOffHead = document.getElementById('onOffHead');
       onOffHead.innerHTML = `<tr>` + ON_OFF_COLS.map((c) => {
@@ -1148,23 +1176,43 @@
       if (!onOffRows.length) {
         onOffBody.innerHTML = `<tr><td colspan="12" class="px-6 py-8 text-center text-sm text-slate-400">Need players with 3+ games played to display On/Off splits.</td></tr>`;
       } else {
-        onOffBody.innerHTML = onOffRows.map((r) => `
-          <tr class="group transition hover:bg-surface-800/60">
-            <td class="sticky left-0 z-10 bg-surface-900 px-3.5 py-2.5 font-bold text-white sticky-col-shadow group-hover:bg-surface-800 whitespace-nowrap">${r.gt}</td>
-            <td class="px-3 py-2.5 text-right text-slate-300">${r.onGp}</td>
-            <td class="px-3 py-2.5 text-right font-semibold text-white">${fmtVal(r.onWinPct, 'pct')}</td>
-            <td class="px-3 py-2.5 text-right font-semibold text-sky-300">${fmtVal(r.onOrtg, 'dec1')}</td>
-            <td class="px-3 py-2.5 text-right font-semibold text-indigo-300">${fmtVal(r.onDrtg, 'dec1')}</td>
-            <td class="px-3 py-2.5 text-right font-semibold ${marginColorClass(r.onMargin)}">${fmtVal(r.onMargin, 'signed1')}</td>
-            <td class="px-3 py-2.5 text-right text-sky-300">${fmtVal(r.onTsPct, 'pct')}</td>
-            <td class="border-l border-slate-800 px-3 py-2.5 text-right text-slate-400">${r.offGp}</td>
-            <td class="px-3 py-2.5 text-right text-slate-300">${fmtVal(r.offWinPct, 'pct')}</td>
-            <td class="px-3 py-2.5 text-right ${marginColorClass(r.offMargin)}">${fmtVal(r.offMargin, 'signed1')}</td>
-            <td class="border-l border-slate-800 px-3 py-2.5 text-right font-bold ${marginColorClass(r.winDiff)}">${fmtVal(r.winDiff, 'signedPct')}</td>
-            <td class="px-3 py-2.5 text-right font-bold ${marginColorClass(r.netDiff)}">${fmtVal(r.netDiff, 'signed1')}</td>
-          </tr>
-        `).join('');
+        onOffBody.innerHTML = onOffRows.map((r) => {
+          const posOptions = ['All', ...r.availablePositions]
+            .map((p) => `<option value="${p}" ${p === r.selPos ? 'selected' : ''}>${p}</option>`)
+            .join('');
+          return `
+            <tr class="group transition hover:bg-surface-800/60">
+              <td class="sticky left-0 z-10 bg-surface-900 px-3 py-2 font-bold text-white sticky-col-shadow group-hover:bg-surface-800 whitespace-nowrap">
+                <div class="flex items-center gap-2">
+                  <select data-onoff-pos="${r.gt}" aria-label="Filter position for ${r.gt}" class="rounded-md border border-slate-700 bg-surface-950 px-1.5 py-1 text-[11px] font-semibold text-sky-300 focus:border-sky-500 focus:outline-none">
+                    ${posOptions}
+                  </select>
+                  <span>${r.gt}</span>
+                </div>
+              </td>
+              <td class="px-3 py-2.5 text-right text-slate-300">${r.onGp}</td>
+              <td class="px-3 py-2.5 text-right font-semibold text-white">${fmtVal(r.onWinPct, 'pct')}</td>
+              <td class="px-3 py-2.5 text-right font-semibold text-sky-300">${fmtVal(r.onOrtg, 'dec1')}</td>
+              <td class="px-3 py-2.5 text-right font-semibold text-indigo-300">${fmtVal(r.onDrtg, 'dec1')}</td>
+              <td class="px-3 py-2.5 text-right font-semibold ${marginColorClass(r.onNetRtg)}">${fmtVal(r.onNetRtg, 'signed1')}</td>
+              <td class="border-l border-slate-800 px-3 py-2.5 text-right text-slate-400">${r.offGp}</td>
+              <td class="px-3 py-2.5 text-right text-slate-300">${fmtVal(r.offWinPct, 'pct')}</td>
+              <td class="px-3 py-2.5 text-right ${marginColorClass(r.offNetRtg)}">${fmtVal(r.offNetRtg, 'signed1')}</td>
+              <td class="border-l border-slate-800 px-3 py-2.5 text-right font-bold ${marginColorClass(r.winDiff)}">${fmtVal(r.winDiff, 'signedPct')}</td>
+              <td class="px-3 py-2.5 text-right font-bold ${marginColorClass(r.netDiff)}">${fmtVal(r.netDiff, 'signed1')}</td>
+              <td class="px-3 py-2.5 text-right font-bold ${marginColorClass(r.netRtgDiff)}">${fmtVal(r.netRtgDiff, 'signed1')}</td>
+            </tr>
+          `;
+        }).join('');
       }
+
+      onOffBody.querySelectorAll('select[data-onoff-pos]').forEach((sel) => {
+        sel.addEventListener('change', (e) => {
+          const gt = sel.getAttribute('data-onoff-pos');
+          state.onOffPosFilters[gt] = e.target.value;
+          renderLineups(allEnrichedRows);
+        });
+      });
 
       onOffHead.querySelectorAll('th[data-onoff-sort]').forEach((th) => {
         th.addEventListener('click', () => {
