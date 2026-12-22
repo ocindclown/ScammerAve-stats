@@ -191,12 +191,12 @@
           </div>
         </div>
 
-        <!-- 2. 5-Man Lineups -->
+        <!-- 2. 5-Man Lineups (Min 5 GP, PG-SG-SF-PF-C, ORTG/DRTG/NetRtg) -->
         <div class="overflow-hidden rounded-2xl border border-slate-800 bg-surface-900 shadow-xl">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 px-4 py-3 sm:px-5">
             <div>
-              <h2 class="text-sm font-bold text-white sm:text-base">5-Man Lineups</h2>
-              <p class="text-xs text-slate-400">Click any column header to sort &middot; Exact 5-player combinations sorted alphabetically</p>
+              <h2 class="text-sm font-bold text-white sm:text-base">5-Man Lineups (PG-SG-SF-PF-C)</h2>
+              <p class="text-xs text-slate-400">Click any column header to sort &middot; Minimum 5 games played together &middot; Includes ORTG, DRTG &amp; Net Rating</p>
             </div>
             <span id="lineups5Count" class="rounded-md bg-surface-800 px-2.5 py-1 text-xs font-medium text-slate-300 tabular-nums">0 Lineups</span>
           </div>
@@ -208,7 +208,7 @@
           </div>
         </div>
 
-        <!-- 3. 2-Man Duos / Best Chemistry (Moved to bottom, Min 10 GP) -->
+        <!-- 3. 2-Man Duos / Best Chemistry (Min 10 GP) -->
         <div class="overflow-hidden rounded-2xl border border-slate-800 bg-surface-900 shadow-xl">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 px-4 py-3 sm:px-5">
             <div>
@@ -331,7 +331,10 @@
       'https://docs.google.com/spreadsheets/d/e/2PACX-1vReUhTGgSTs0EXjrDgZYS4cJVWLX3DeAKnJ-hwJYO2VCURHXVgChtSK2VGV5QNixTvRuXFdWKU9fisF/pub?gid=0&single=true&output=csv';
 
     const MIN_GP_THRESHOLD = 3;
+    const MIN_LINEUP5_GP = 5;
     const MIN_DUO_GP = 10;
+
+    const POS_ORDER = { PG: 0, SG: 1, SF: 2, PF: 3, C: 4 };
 
     const TAG_ALIASES = {
       'i_horseshii': 'IHorseShii',
@@ -352,35 +355,35 @@
 
     const PRELOADED_ROWS = [
       {
-        date: '2026-12-17 19:12', mode: 'Rec', result: 'W', gamertag: 'OciN D Clown', pos: '',
+        date: '2026-12-17 19:12', mode: 'Rec', result: 'W', gamertag: 'OciN D Clown', pos: 'PG',
         grade: 'A+', pts: 23, reb: 11, oreb: 0, dreb: 11, ast: 13, stl: 3, blk: 0, tov: 1, pf: 0,
         fgm: 10, fga: 12, tpm: 0, tpa: 0, ftm: 3, fta: 5,
         hasOpp: false, oppGt: '', oppPts: null, oppReb: null, oppAst: null, oppStl: null, oppBlk: null, oppTov: null,
         oppFgm: null, oppFga: null, oppTpm: null, oppTpa: null, oppFtm: null, oppFta: null
       },
       {
-        date: '2026-12-17 19:12', mode: 'Rec', result: 'W', gamertag: 'ROBB_50', pos: '',
+        date: '2026-12-17 19:12', mode: 'Rec', result: 'W', gamertag: 'ROBB_50', pos: 'SG',
         grade: 'A', pts: 28, reb: 1, oreb: 0, dreb: 1, ast: 4, stl: 4, blk: 0, tov: 1, pf: 2,
         fgm: 10, fga: 15, tpm: 6, tpa: 8, ftm: 2, fta: 2,
         hasOpp: false, oppGt: '', oppPts: null, oppReb: null, oppAst: null, oppStl: null, oppBlk: null, oppTov: null,
         oppFgm: null, oppFga: null, oppTpm: null, oppTpa: null, oppFtm: null, oppFta: null
       },
       {
-        date: '2026-12-17 19:12', mode: 'Rec', result: 'W', gamertag: 'TrapDaDon__', pos: '',
+        date: '2026-12-17 19:12', mode: 'Rec', result: 'W', gamertag: 'TrapDaDon__', pos: 'SF',
         grade: 'B+', pts: 7, reb: 0, oreb: 0, dreb: 0, ast: 0, stl: 2, blk: 0, tov: 1, pf: 0,
         fgm: 3, fga: 6, tpm: 1, tpa: 4, ftm: 0, fta: 0,
         hasOpp: false, oppGt: '', oppPts: null, oppReb: null, oppAst: null, oppStl: null, oppBlk: null, oppTov: null,
         oppFgm: null, oppFga: null, oppTpm: null, oppTpa: null, oppFtm: null, oppFta: null
       },
       {
-        date: '2026-12-17 19:12', mode: 'Rec', result: 'W', gamertag: 'KnockYoHeadoFF6X', pos: '',
+        date: '2026-12-17 19:12', mode: 'Rec', result: 'W', gamertag: 'KnockYoHeadoFF6X', pos: 'PF',
         grade: 'A', pts: 27, reb: 2, oreb: 0, dreb: 2, ast: 4, stl: 0, blk: 1, tov: 0, pf: 0,
         fgm: 10, fga: 17, tpm: 7, tpa: 13, ftm: 0, fta: 0,
         hasOpp: false, oppGt: '', oppPts: null, oppReb: null, oppAst: null, oppStl: null, oppBlk: null, oppTov: null,
         oppFgm: null, oppFga: null, oppTpm: null, oppTpa: null, oppFtm: null, oppFta: null
       },
       {
-        date: '2026-12-17 19:12', mode: 'Rec', result: 'W', gamertag: 'TRXLY-_-major', pos: '',
+        date: '2026-12-17 19:12', mode: 'Rec', result: 'W', gamertag: 'TRXLY-_-major', pos: 'C',
         grade: 'B+', pts: 7, reb: 12, oreb: 0, dreb: 12, ast: 2, stl: 0, blk: 2, tov: 3, pf: 1,
         fgm: 3, fga: 6, tpm: 1, tpa: 2, ftm: 0, fta: 2,
         hasOpp: false, oppGt: '', oppPts: null, oppReb: null, oppAst: null, oppStl: null, oppBlk: null, oppTov: null,
@@ -441,7 +444,21 @@
       { key: 'netDiff', label: 'Net Diff' }
     ];
 
-    const LINEUP_STAT_COLS = [
+    const LINEUP5_STAT_COLS = [
+      { key: 'gp', label: 'GP' },
+      { key: 'w', label: 'Record' },
+      { key: 'winPct', label: 'Win%' },
+      { key: 'ortg', label: 'ORTG' },
+      { key: 'drtg', label: 'DRTG' },
+      { key: 'netRtg', label: 'Net Rtg' },
+      { key: 'ppg', label: 'Team PPG' },
+      { key: 'oppPpg', label: 'OPP PPG' },
+      { key: 'margin', label: 'Margin' },
+      { key: 'tsPct', label: 'Team TS%' },
+      { key: 'apg', label: 'Team APG' }
+    ];
+
+    const DUO_STAT_COLS = [
       { key: 'gp', label: 'GP' },
       { key: 'w', label: 'Record' },
       { key: 'winPct', label: 'Win%' },
@@ -551,7 +568,10 @@
         items: [
           { name: 'ON / OFF Splits', desc: 'Game-level team performance in games a player played (ON) vs. missed (OFF).' },
           { name: 'Win% Diff / Net Diff', desc: 'Difference between ON and OFF games (ON − OFF). Positive values indicate stronger team results when that player plays.' },
-          { name: '5-Man Lineups', desc: 'Exact 5-player combinations (order-independent) and their combined team metrics.' },
+          { name: '5-Man Lineups', desc: 'Exact 5-player combinations displayed in PG-SG-SF-PF-C order (minimum 5 games played together).' },
+          { name: 'ORTG (Offensive Rating)', desc: 'Points scored per 100 estimated team possessions.', formula: '100 × (Team PTS ÷ (FGA − OREB + TOV + 0.44 × FTA))' },
+          { name: 'DRTG (Defensive Rating)', desc: 'Points allowed per 100 estimated team possessions (tracked matchup games only).', formula: '100 × (OPP PTS ÷ Possessions)' },
+          { name: 'Net Rating (Net Rtg)', desc: 'Team efficiency differential per 100 possessions across tracked matchup games.', formula: 'ORTG − DRTG' },
           { name: '2-Man Duos', desc: 'All teammate pairs with at least 10 games played together, showing combined team record, scoring, margin, and shooting efficiency.' }
         ]
       }
@@ -566,7 +586,7 @@
       sortDir: 'desc',
       onOffSortKey: 'winDiff',
       onOffSortDir: 'desc',
-      lineups5SortKey: 'winPct',
+      lineups5SortKey: 'netRtg',
       lineups5SortDir: 'desc',
       duosSortKey: 'winPct',
       duosSortDir: 'desc',
@@ -924,48 +944,82 @@
             date: r.date,
             result: r.result,
             players: new Set(),
+            entries: [],
             teamPts: 0,
             teamAst: 0,
             teamTsa: 0,
+            teamFga: 0,
+            teamOreb: 0,
+            teamTov: 0,
+            teamFta: 0,
             hasOpp: false,
             oppPts: 0
           });
         }
         const g = map.get(r.date);
         g.players.add(r.gamertag);
+        g.entries.push({ gamertag: r.gamertag, pos: (r.pos || '').toUpperCase() });
         g.teamPts += r.pts;
         g.teamAst += r.ast;
         g.teamTsa += r.tsa;
+        g.teamFga += r.fga;
+        g.teamOreb += r.oreb;
+        g.teamTov += r.tov;
+        g.teamFta += r.fta;
         if (r.hasOpp && r.oppPts !== null) {
           g.hasOpp = true;
           g.oppPts += r.oppPts;
         }
       });
-      return Array.from(map.values()).map((g) => ({
-        ...g,
-        playerList: Array.from(g.players).sort((a, b) => a.localeCompare(b)),
-        margin: g.hasOpp ? g.teamPts - g.oppPts : null
-      }));
+
+      return Array.from(map.values()).map((g) => {
+        const poss = Math.max(0, g.teamFga - g.teamOreb + g.teamTov + 0.44 * g.teamFta);
+        // Sort lineup strictly by PG -> SG -> SF -> PF -> C, then alphabetically
+        const orderedEntries = [...g.entries].sort((a, b) => {
+          const rankA = POS_ORDER[a.pos] ?? 5;
+          const rankB = POS_ORDER[b.pos] ?? 5;
+          if (rankA !== rankB) return rankA - rankB;
+          return a.gamertag.localeCompare(b.gamertag);
+        });
+        const orderedLineup = orderedEntries.map((e) => e.gamertag);
+        return {
+          ...g,
+          playerList: Array.from(g.players).sort((a, b) => a.localeCompare(b)),
+          orderedLineup,
+          poss,
+          margin: g.hasOpp ? g.teamPts - g.oppPts : null
+        };
+      });
     }
 
     function summarizeGameBucket(games) {
       const gp = games.length;
       if (!gp) {
-        return { gp: 0, w: 0, l: 0, winPct: null, ppg: null, apg: null, tsPct: null, oppPpg: null, margin: null };
+        return {
+          gp: 0, w: 0, l: 0, winPct: null, ppg: null, apg: null,
+          tsPct: null, oppPpg: null, margin: null, ortg: null, drtg: null, netRtg: null
+        };
       }
-      let w = 0, l = 0, pts = 0, ast = 0, tsa = 0, oppGp = 0, oppPts = 0, marginSum = 0;
+      let w = 0, l = 0, pts = 0, ast = 0, tsa = 0, poss = 0;
+      let oppGp = 0, oppPts = 0, marginSum = 0, oppPoss = 0, ptsInOppGames = 0;
       games.forEach((g) => {
         if (g.result === 'W') w++;
         else if (g.result === 'L') l++;
         pts += g.teamPts;
         ast += g.teamAst;
         tsa += g.teamTsa;
+        poss += g.poss;
         if (g.hasOpp) {
           oppGp++;
           oppPts += g.oppPts;
           marginSum += g.margin;
+          oppPoss += g.poss;
+          ptsInOppGames += g.teamPts;
         }
       });
+      const ortg = poss > 0 ? (pts / poss) * 100 : null;
+      const drtg = (oppGp > 0 && oppPoss > 0) ? (oppPts / oppPoss) * 100 : null;
+      const netRtg = (oppGp > 0 && oppPoss > 0) ? ((ptsInOppGames - oppPts) / oppPoss) * 100 : null;
       return {
         gp, w, l,
         winPct: safeDiv(w, gp),
@@ -973,7 +1027,10 @@
         apg: ast / gp,
         tsPct: safeDiv(pts, 2 * tsa),
         oppPpg: oppGp > 0 ? oppPts / oppGp : null,
-        margin: oppGp > 0 ? marginSum / oppGp : null
+        margin: oppGp > 0 ? marginSum / oppGp : null,
+        ortg,
+        drtg,
+        netRtg
       };
     }
 
@@ -1122,22 +1179,21 @@
         });
       });
 
-      // 2. 5-Man Lineups (Sortable)
+      // 2. 5-Man Lineups (Min 5 GP, PG-SG-SF-PF-C, ORTG / DRTG / NetRtg, Sortable)
       const lineupMap = new Map();
       games.forEach((g) => {
-        if (g.playerList.length === 5) {
-          const key = g.playerList.join(' • ');
+        if (g.orderedLineup.length === 5) {
+          const key = g.orderedLineup.join(' - ');
           if (!lineupMap.has(key)) lineupMap.set(key, []);
           lineupMap.get(key).push(g);
         }
       });
 
-      const lineups5Raw = Array.from(lineupMap.entries()).map(([label, gList]) => {
-        const s = summarizeGameBucket(gList);
-        return { label, ...s };
-      });
+      const lineups5Raw = Array.from(lineupMap.entries())
+        .map(([label, gList]) => ({ label, ...summarizeGameBucket(gList) }))
+        .filter((l) => l.gp >= MIN_LINEUP5_GP);
 
-      const lineups5Cols = [{ key: 'label', label: 'Lineup (5 Players)', align: 'left' }, ...LINEUP_STAT_COLS];
+      const lineups5Cols = [{ key: 'label', label: 'Lineup (PG-SG-SF-PF-C)', align: 'left' }, ...LINEUP5_STAT_COLS];
       const lineups5Head = document.getElementById('lineups5Head');
       lineups5Head.innerHTML = `<tr>` + lineups5Cols.map((c) => {
         const isSorted = state.lineups5SortKey === c.key;
@@ -1151,10 +1207,10 @@
       }).join('') + `</tr>`;
 
       const lineups5 = sortObjects(lineups5Raw, state.lineups5SortKey, state.lineups5SortDir, ['label']);
-      document.getElementById('lineups5Count').textContent = `${lineups5.length} Lineup${lineups5.length === 1 ? '' : 's'}`;
+      document.getElementById('lineups5Count').textContent = `${lineups5.length} Lineup${lineups5.length === 1 ? '' : 's'} (5+ GP)`;
       const lineups5Body = document.getElementById('lineups5Body');
       if (!lineups5.length) {
-        lineups5Body.innerHTML = `<tr><td colspan="9" class="px-6 py-8 text-center text-sm text-slate-400">No 5-man lineups logged yet.</td></tr>`;
+        lineups5Body.innerHTML = `<tr><td colspan="12" class="px-6 py-8 text-center text-sm text-slate-400">No 5-man lineups have played 5+ games together yet.</td></tr>`;
       } else {
         lineups5Body.innerHTML = lineups5.map((l) => `
           <tr class="transition hover:bg-surface-800/60">
@@ -1162,6 +1218,9 @@
             <td class="px-3 py-2.5 text-right text-slate-300">${l.gp}</td>
             <td class="px-3 py-2.5 text-right text-slate-200 whitespace-nowrap">${l.w}-${l.l}</td>
             <td class="px-3 py-2.5 text-right font-bold text-white">${fmtVal(l.winPct, 'pct')}</td>
+            <td class="px-3 py-2.5 text-right font-semibold text-sky-300">${fmtVal(l.ortg, 'dec1')}</td>
+            <td class="px-3 py-2.5 text-right font-semibold text-indigo-300">${fmtVal(l.drtg, 'dec1')}</td>
+            <td class="px-3 py-2.5 text-right font-bold ${marginColorClass(l.netRtg)}">${fmtVal(l.netRtg, 'signed1')}</td>
             <td class="px-3 py-2.5 text-right text-slate-200">${fmtVal(l.ppg, 'dec1')}</td>
             <td class="px-3 py-2.5 text-right text-slate-300">${fmtVal(l.oppPpg, 'dec1')}</td>
             <td class="px-3 py-2.5 text-right font-bold ${marginColorClass(l.margin)}">${fmtVal(l.margin, 'signed1')}</td>
@@ -1178,7 +1237,7 @@
             state.lineups5SortDir = state.lineups5SortDir === 'desc' ? 'asc' : 'desc';
           } else {
             state.lineups5SortKey = key;
-            state.lineups5SortDir = key === 'label' ? 'asc' : 'desc';
+            state.lineups5SortDir = key === 'label' ? 'asc' : (key === 'drtg' ? 'asc' : 'desc');
           }
           renderLineups(allEnrichedRows);
         });
@@ -1201,7 +1260,7 @@
         .map(([label, gList]) => ({ label, ...summarizeGameBucket(gList) }))
         .filter((d) => d.gp >= MIN_DUO_GP);
 
-      const duoCols = [{ key: 'label', label: 'Duo', align: 'left', sticky: true }, ...LINEUP_STAT_COLS];
+      const duoCols = [{ key: 'label', label: 'Duo', align: 'left', sticky: true }, ...DUO_STAT_COLS];
       const duosHead = document.getElementById('duosHead');
       duosHead.innerHTML = `<tr>` + duoCols.map((c) => {
         const isSorted = state.duosSortKey === c.key;
