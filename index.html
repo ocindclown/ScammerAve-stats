@@ -58,7 +58,7 @@
 </head>
 <body class="min-h-screen bg-surface-950 text-slate-100 antialiased selection:bg-sky-500/30 selection:text-sky-200">
 
-  <!-- TOP HEADER BAR (Compact on Mobile) -->
+  <!-- TOP HEADER BAR (Compact on Mobile + Games Logged Count) -->
   <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-surface-900/95 backdrop-blur-md">
     <div class="mx-auto max-w-[1600px] px-3 py-2 sm:px-6 sm:py-3.5 lg:px-8">
       <div class="flex items-center justify-between gap-2">
@@ -72,8 +72,12 @@
             </svg>
           </div>
           <div class="min-w-0">
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-1.5 sm:gap-2.5">
               <h1 class="truncate text-sm font-extrabold tracking-tight text-white sm:text-xl">NBA 2K27 Squad Stats</h1>
+              <span id="headerGamesBadge" class="inline-flex shrink-0 items-center rounded-full border border-sky-500/30 bg-sky-500/10 px-2 py-0.5 text-[10px] font-bold text-sky-300 tabular-nums sm:px-2.5 sm:text-xs">
+                <span id="headerGamesDesktop" class="hidden sm:inline">0 Games Logged</span>
+                <span id="headerGamesMobile" class="sm:hidden">0 G</span>
+              </span>
               <span id="syncBadge" class="inline-flex shrink-0 items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-medium text-amber-300 sm:gap-1.5 sm:px-2.5 sm:text-xs">
                 <span class="h-1.5 w-1.5 rounded-full bg-amber-400"></span>
                 <span id="syncBadgeText" class="hidden sm:inline">Preview Data (Publish Sheet for Live Sync)</span>
@@ -98,10 +102,7 @@
   </header>
 
   <!-- MAIN CONTENT -->
-  <main class="mx-auto max-w-[1600px] px-4 py-6 sm:px-6 lg:px-8">
-
-    <!-- TEAM SUMMARY STRIP (4 Larger Cards) -->
-    <section id="teamSummary" class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"></section>
+  <main class="mx-auto max-w-[1600px] px-4 py-5 sm:px-6 lg:px-8">
 
     <!-- CONTROLS ROW: TABS + POSITION FILTER PILLS -->
     <section class="mb-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
@@ -170,109 +171,56 @@
       </div>
     </section>
 
-    <!-- TAB 3: LINEUPS & ON/OFF -->
+    <!-- TAB 3: LINEUPS & ON/OFF (All Tables Sortable) -->
     <section id="tab-lineups" class="tab-panel hidden">
       <div class="space-y-6">
-        <!-- Squad On/Off Table -->
+        <!-- 1. Squad On/Off Table -->
         <div class="overflow-hidden rounded-2xl border border-slate-800 bg-surface-900 shadow-xl">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 px-4 py-3 sm:px-5">
             <div>
               <h2 class="text-sm font-bold text-white sm:text-base">Squad On/Off (With vs. Without)</h2>
-              <p class="text-xs text-slate-400">Game-level team performance when each player plays (ON) vs. sits out (OFF) &middot; Min 3 GP</p>
+              <p class="text-xs text-slate-400">Click any column header to sort &middot; Game-level team performance when each player plays (ON) vs. sits out (OFF) &middot; Min 3 GP</p>
             </div>
             <span id="onOffGameCount" class="rounded-md bg-surface-800 px-2.5 py-1 text-xs font-medium text-slate-300 tabular-nums">0 Games</span>
           </div>
           <div class="custom-scroll overflow-x-auto">
             <table class="w-full border-collapse text-left text-xs tabular-nums">
-              <thead class="bg-surface-850 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                <tr>
-                  <th class="sticky left-0 z-20 bg-surface-850 px-3.5 py-3 text-left sticky-col-shadow whitespace-nowrap">Player</th>
-                  <th class="px-3 py-3 text-right whitespace-nowrap">ON GP</th>
-                  <th class="px-3 py-3 text-right whitespace-nowrap">ON Win%</th>
-                  <th class="px-3 py-3 text-right whitespace-nowrap">ON PPG</th>
-                  <th class="px-3 py-3 text-right whitespace-nowrap">ON OPP</th>
-                  <th class="px-3 py-3 text-right whitespace-nowrap">ON Margin</th>
-                  <th class="px-3 py-3 text-right whitespace-nowrap">ON TS%</th>
-                  <th class="border-l border-slate-700/80 px-3 py-3 text-right whitespace-nowrap">OFF GP</th>
-                  <th class="px-3 py-3 text-right whitespace-nowrap">OFF Win%</th>
-                  <th class="px-3 py-3 text-right whitespace-nowrap">OFF Margin</th>
-                  <th class="border-l border-slate-700/80 px-3 py-3 text-right whitespace-nowrap">Win% Diff</th>
-                  <th class="px-3 py-3 text-right whitespace-nowrap">Net Diff</th>
-                </tr>
-              </thead>
+              <thead id="onOffHead" class="bg-surface-850 text-[11px] font-bold uppercase tracking-wider text-slate-400"></thead>
               <tbody id="onOffBody" class="divide-y divide-slate-800/70"></tbody>
             </table>
           </div>
         </div>
 
-        <!-- Min GP Filter Bar for Duos & 5-Man Lineups -->
-        <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800 bg-surface-900 px-4 py-3">
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Min Games (Duos &amp; Lineups):</span>
-            <div id="lineupMinGpGroup" class="flex gap-1.5">
-              <button data-min-gp="1" class="lineup-gp-btn rounded-lg border border-slate-700 bg-surface-850 px-3 py-1 text-xs font-semibold text-slate-400 transition hover:text-white">1+</button>
-              <button data-min-gp="2" class="lineup-gp-btn rounded-lg border border-sky-500/50 bg-sky-500/20 px-3 py-1 text-xs font-bold text-sky-300 transition">2+</button>
-              <button data-min-gp="3" class="lineup-gp-btn rounded-lg border border-slate-700 bg-surface-850 px-3 py-1 text-xs font-semibold text-slate-400 transition hover:text-white">3+</button>
-              <button data-min-gp="5" class="lineup-gp-btn rounded-lg border border-slate-700 bg-surface-850 px-3 py-1 text-xs font-semibold text-slate-400 transition hover:text-white">5+</button>
-            </div>
-          </div>
-          <p class="text-[11px] text-slate-500">Based on all logged games</p>
-        </div>
-
-        <!-- 2-Man Duos / Best Chemistry -->
-        <div class="overflow-hidden rounded-2xl border border-slate-800 bg-surface-900 shadow-xl">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 px-4 py-3 sm:px-5">
-            <div>
-              <h2 class="text-sm font-bold text-white sm:text-base">2-Man Duos &amp; Chemistry</h2>
-              <p class="text-xs text-slate-400">Top teammate pairings ranked by Win% then Team Net Margin</p>
-            </div>
-            <span id="duosCount" class="rounded-md bg-surface-800 px-2.5 py-1 text-xs font-medium text-slate-300 tabular-nums">0 Pairs</span>
-          </div>
-          <div class="custom-scroll overflow-x-auto">
-            <table class="w-full border-collapse text-left text-xs tabular-nums">
-              <thead class="bg-surface-850 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                <tr>
-                  <th class="sticky left-0 z-20 bg-surface-850 px-3.5 py-3 text-left sticky-col-shadow whitespace-nowrap">Duo</th>
-                  <th class="px-3 py-3 text-right whitespace-nowrap">GP</th>
-                  <th class="px-3 py-3 text-right whitespace-nowrap">Record</th>
-                  <th class="px-3 py-3 text-right whitespace-nowrap">Win%</th>
-                  <th class="px-3 py-3 text-right whitespace-nowrap">Team PPG</th>
-                  <th class="px-3 py-3 text-right whitespace-nowrap">OPP PPG</th>
-                  <th class="px-3 py-3 text-right whitespace-nowrap">Margin</th>
-                  <th class="px-3 py-3 text-right whitespace-nowrap">Team TS%</th>
-                  <th class="px-3 py-3 text-right whitespace-nowrap">Team APG</th>
-                </tr>
-              </thead>
-              <tbody id="duosBody" class="divide-y divide-slate-800/70"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- 5-Man Lineups -->
+        <!-- 2. 5-Man Lineups -->
         <div class="overflow-hidden rounded-2xl border border-slate-800 bg-surface-900 shadow-xl">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 px-4 py-3 sm:px-5">
             <div>
               <h2 class="text-sm font-bold text-white sm:text-base">5-Man Lineups</h2>
-              <p class="text-xs text-slate-400">Exact 5-player combinations sorted alphabetically &amp; ranked by Win%</p>
+              <p class="text-xs text-slate-400">Click any column header to sort &middot; Exact 5-player combinations sorted alphabetically</p>
             </div>
             <span id="lineups5Count" class="rounded-md bg-surface-800 px-2.5 py-1 text-xs font-medium text-slate-300 tabular-nums">0 Lineups</span>
           </div>
           <div class="custom-scroll overflow-x-auto">
             <table class="w-full border-collapse text-left text-xs tabular-nums">
-              <thead class="bg-surface-850 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                <tr>
-                  <th class="px-3.5 py-3 text-left whitespace-nowrap">Lineup (5 Players)</th>
-                  <th class="px-3 py-3 text-right whitespace-nowrap">GP</th>
-                  <th class="px-3 py-3 text-right whitespace-nowrap">Record</th>
-                  <th class="px-3 py-3 text-right whitespace-nowrap">Win%</th>
-                  <th class="px-3 py-3 text-right whitespace-nowrap">Team PPG</th>
-                  <th class="px-3 py-3 text-right whitespace-nowrap">OPP PPG</th>
-                  <th class="px-3 py-3 text-right whitespace-nowrap">Margin</th>
-                  <th class="px-3 py-3 text-right whitespace-nowrap">Team TS%</th>
-                  <th class="px-3 py-3 text-right whitespace-nowrap">Team APG</th>
-                </tr>
-              </thead>
+              <thead id="lineups5Head" class="bg-surface-850 text-[11px] font-bold uppercase tracking-wider text-slate-400"></thead>
               <tbody id="lineups5Body" class="divide-y divide-slate-800/70"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 3. 2-Man Duos / Best Chemistry (Moved to bottom, Min 10 GP) -->
+        <div class="overflow-hidden rounded-2xl border border-slate-800 bg-surface-900 shadow-xl">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 px-4 py-3 sm:px-5">
+            <div>
+              <h2 class="text-sm font-bold text-white sm:text-base">2-Man Duos &amp; Chemistry</h2>
+              <p class="text-xs text-slate-400">Click any column header to sort &middot; Minimum 10 games played together</p>
+            </div>
+            <span id="duosCount" class="rounded-md bg-surface-800 px-2.5 py-1 text-xs font-medium text-slate-300 tabular-nums">0 Pairs</span>
+          </div>
+          <div class="custom-scroll overflow-x-auto">
+            <table class="w-full border-collapse text-left text-xs tabular-nums">
+              <thead id="duosHead" class="bg-surface-850 text-[11px] font-bold uppercase tracking-wider text-slate-400"></thead>
+              <tbody id="duosBody" class="divide-y divide-slate-800/70"></tbody>
             </table>
           </div>
         </div>
@@ -383,6 +331,7 @@
       'https://docs.google.com/spreadsheets/d/e/2PACX-1vReUhTGgSTs0EXjrDgZYS4cJVWLX3DeAKnJ-hwJYO2VCURHXVgChtSK2VGV5QNixTvRuXFdWKU9fisF/pub?gid=0&single=true&output=csv';
 
     const MIN_GP_THRESHOLD = 3;
+    const MIN_DUO_GP = 10;
 
     const TAG_ALIASES = {
       'i_horseshii': 'IHorseShii',
@@ -475,6 +424,32 @@
       { key: 'gameScore', label: 'Game Score', fmt: 'dec1' },
       { key: 'dd', label: 'DD', fmt: 'int' },
       { key: 'td', label: 'TD', fmt: 'int' }
+    ];
+
+    const ON_OFF_COLS = [
+      { key: 'gt', label: 'Player', align: 'left', sticky: true },
+      { key: 'onGp', label: 'ON GP' },
+      { key: 'onWinPct', label: 'ON Win%' },
+      { key: 'onPpg', label: 'ON PPG' },
+      { key: 'onOppPpg', label: 'ON OPP' },
+      { key: 'onMargin', label: 'ON Margin' },
+      { key: 'onTsPct', label: 'ON TS%' },
+      { key: 'offGp', label: 'OFF GP', borderLeft: true },
+      { key: 'offWinPct', label: 'OFF Win%' },
+      { key: 'offMargin', label: 'OFF Margin' },
+      { key: 'winDiff', label: 'Win% Diff', borderLeft: true },
+      { key: 'netDiff', label: 'Net Diff' }
+    ];
+
+    const LINEUP_STAT_COLS = [
+      { key: 'gp', label: 'GP' },
+      { key: 'w', label: 'Record' },
+      { key: 'winPct', label: 'Win%' },
+      { key: 'ppg', label: 'Team PPG' },
+      { key: 'oppPpg', label: 'OPP PPG' },
+      { key: 'margin', label: 'Margin' },
+      { key: 'tsPct', label: 'Team TS%' },
+      { key: 'apg', label: 'Team APG' }
     ];
 
     const COMPARE_GROUPS = [
@@ -576,8 +551,8 @@
         items: [
           { name: 'ON / OFF Splits', desc: 'Game-level team performance in games a player played (ON) vs. missed (OFF).' },
           { name: 'Win% Diff / Net Diff', desc: 'Difference between ON and OFF games (ON − OFF). Positive values indicate stronger team results when that player plays.' },
-          { name: '2-Man Duos', desc: 'All teammate pairs within each game, showing combined team record, scoring, margin, and shooting efficiency.' },
-          { name: '5-Man Lineups', desc: 'Exact 5-player combinations (order-independent) and their combined team metrics.' }
+          { name: '5-Man Lineups', desc: 'Exact 5-player combinations (order-independent) and their combined team metrics.' },
+          { name: '2-Man Duos', desc: 'All teammate pairs with at least 10 games played together, showing combined team record, scoring, margin, and shooting efficiency.' }
         ]
       }
     ];
@@ -589,9 +564,14 @@
       activeTab: 'cards',
       sortKey: 'gameScore',
       sortDir: 'desc',
+      onOffSortKey: 'winDiff',
+      onOffSortDir: 'desc',
+      lineups5SortKey: 'winPct',
+      lineups5SortDir: 'desc',
+      duosSortKey: 'winPct',
+      duosSortDir: 'desc',
       compareA: '',
-      compareB: '',
-      lineupMinGp: 2
+      compareB: ''
     };
 
     // =========================================================================
@@ -936,7 +916,6 @@
       }));
     }
 
-    // Build game-level objects for Lineups & On/Off
     function buildGameObjects(enrichedRows) {
       const map = new Map();
       enrichedRows.forEach((r) => {
@@ -1027,6 +1006,24 @@
       return 'border-rose-500/40 bg-rose-500/15 text-rose-300';
     }
 
+    function sortObjects(list, key, dir, textKeys = []) {
+      return [...list].sort((a, b) => {
+        const av = a[key];
+        const bv = b[key];
+        if (textKeys.includes(key)) {
+          return dir === 'asc'
+            ? String(av || '').localeCompare(String(bv || ''))
+            : String(bv || '').localeCompare(String(av || ''));
+        }
+        const aMissing = av === null || av === undefined || Number.isNaN(av);
+        const bMissing = bv === null || bv === undefined || Number.isNaN(bv);
+        if (aMissing && bMissing) return 0;
+        if (aMissing) return 1;
+        if (bMissing) return -1;
+        return dir === 'asc' ? av - bv : bv - av;
+      });
+    }
+
     // =========================================================================
     // RENDERING
     // =========================================================================
@@ -1035,57 +1032,61 @@
       return state.enrichedRows.filter((r) => r.pos === state.selectedPos);
     }
 
-    function renderTeamSummary(filteredRows) {
-      const container = document.getElementById('teamSummary');
-      const uniqueGames = new Map();
-      let totalPts = 0, totalAst = 0;
-
-      filteredRows.forEach((r) => {
-        if (!uniqueGames.has(r.date)) uniqueGames.set(r.date, r.result);
-        totalPts += r.pts;
-        totalAst += r.ast;
-      });
-
-      const gamesCount = uniqueGames.size;
-      const wins = Array.from(uniqueGames.values()).filter((res) => res === 'W').length;
-      const losses = Array.from(uniqueGames.values()).filter((res) => res === 'L').length;
-
-      const stats = [
-        { label: 'Games Logged', value: gamesCount, sub: state.selectedPos === 'All' ? 'All positions' : `Pos: ${state.selectedPos}` },
-        { label: 'Team Record', value: `${wins}-${losses}`, sub: `${fmtVal(safeDiv(wins, gamesCount), 'pct')} Win%` },
-        { label: 'Team PPG', value: gamesCount ? (totalPts / gamesCount).toFixed(1) : '—', sub: `${totalPts} total pts` },
-        { label: 'Team APG', value: gamesCount ? (totalAst / gamesCount).toFixed(1) : '—', sub: `${totalAst} total ast` }
-      ];
-
-      container.innerHTML = stats.map((s) => `
-        <div class="rounded-2xl border border-slate-800/80 bg-surface-900 p-5 shadow-sm">
-          <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">${s.label}</p>
-          <p class="mt-1.5 text-3xl font-extrabold text-white tabular-nums">${s.value}</p>
-          <p class="mt-1 text-xs text-slate-500">${s.sub}</p>
-        </div>
-      `).join('');
+    function updateHeaderGamesCount(filteredRows) {
+      const uniqueDates = new Set(filteredRows.map((r) => r.date));
+      const count = uniqueDates.size;
+      const desktopEl = document.getElementById('headerGamesDesktop');
+      const mobileEl = document.getElementById('headerGamesMobile');
+      if (desktopEl) desktopEl.textContent = `${count} Game${count === 1 ? '' : 's'} Logged`;
+      if (mobileEl) mobileEl.textContent = `${count} G`;
     }
 
     function renderLineups(allEnrichedRows) {
       const games = buildGameObjects(allEnrichedRows);
       document.getElementById('onOffGameCount').textContent = `${games.length} Game${games.length === 1 ? '' : 's'}`;
 
-      // 1. Squad On/Off
+      // 1. Squad On/Off (Sortable)
       const playerSet = new Set();
       games.forEach((g) => g.players.forEach((p) => playerSet.add(p)));
 
-      const onOffRows = Array.from(playerSet).map((gt) => {
+      const onOffRaw = Array.from(playerSet).map((gt) => {
         const onGames = games.filter((g) => g.players.has(gt));
         const offGames = games.filter((g) => !g.players.has(gt));
         const on = summarizeGameBucket(onGames);
         const off = summarizeGameBucket(offGames);
         const winDiff = (on.winPct !== null && off.winPct !== null) ? on.winPct - off.winPct : null;
         const netDiff = (on.margin !== null && off.margin !== null) ? on.margin - off.margin : null;
-        return { gt, on, off, winDiff, netDiff };
-      })
-      .filter((r) => r.on.gp >= MIN_GP_THRESHOLD)
-      .sort((a, b) => (b.winDiff ?? -99) - (a.winDiff ?? -99));
+        return {
+          gt,
+          onGp: on.gp,
+          onWinPct: on.winPct,
+          onPpg: on.ppg,
+          onOppPpg: on.oppPpg,
+          onMargin: on.margin,
+          onTsPct: on.tsPct,
+          offGp: off.gp,
+          offWinPct: off.winPct,
+          offMargin: off.margin,
+          winDiff,
+          netDiff
+        };
+      }).filter((r) => r.onGp >= MIN_GP_THRESHOLD);
 
+      const onOffHead = document.getElementById('onOffHead');
+      onOffHead.innerHTML = `<tr>` + ON_OFF_COLS.map((c) => {
+        const isSorted = state.onOffSortKey === c.key;
+        const arrow = isSorted ? (state.onOffSortDir === 'asc' ? ' ▲' : ' ▼') : '';
+        const stickyClass = c.sticky ? 'sticky left-0 z-20 bg-surface-850 sticky-col-shadow' : '';
+        const alignClass = c.align === 'left' ? 'text-left' : 'text-right';
+        const borderClass = c.borderLeft ? 'border-l border-slate-700/80' : '';
+        return `
+          <th data-onoff-sort="${c.key}" class="cursor-pointer select-none whitespace-nowrap px-3 py-3 transition hover:text-white ${stickyClass} ${alignClass} ${borderClass} ${isSorted ? 'text-sky-400' : ''}">
+            ${c.label}${arrow}
+          </th>
+        `;
+      }).join('') + `</tr>`;
+
+      const onOffRows = sortObjects(onOffRaw, state.onOffSortKey, state.onOffSortDir, ['gt']);
       const onOffBody = document.getElementById('onOffBody');
       if (!onOffRows.length) {
         onOffBody.innerHTML = `<tr><td colspan="12" class="px-6 py-8 text-center text-sm text-slate-400">Need players with 3+ games played to display On/Off splits.</td></tr>`;
@@ -1093,22 +1094,97 @@
         onOffBody.innerHTML = onOffRows.map((r) => `
           <tr class="group transition hover:bg-surface-800/60">
             <td class="sticky left-0 z-10 bg-surface-900 px-3.5 py-2.5 font-bold text-white sticky-col-shadow group-hover:bg-surface-800 whitespace-nowrap">${r.gt}</td>
-            <td class="px-3 py-2.5 text-right text-slate-300">${r.on.gp}</td>
-            <td class="px-3 py-2.5 text-right font-semibold text-white">${fmtVal(r.on.winPct, 'pct')}</td>
-            <td class="px-3 py-2.5 text-right text-slate-200">${fmtVal(r.on.ppg, 'dec1')}</td>
-            <td class="px-3 py-2.5 text-right text-slate-300">${fmtVal(r.on.oppPpg, 'dec1')}</td>
-            <td class="px-3 py-2.5 text-right font-semibold ${marginColorClass(r.on.margin)}">${fmtVal(r.on.margin, 'signed1')}</td>
-            <td class="px-3 py-2.5 text-right text-sky-300">${fmtVal(r.on.tsPct, 'pct')}</td>
-            <td class="border-l border-slate-800 px-3 py-2.5 text-right text-slate-400">${r.off.gp}</td>
-            <td class="px-3 py-2.5 text-right text-slate-300">${fmtVal(r.off.winPct, 'pct')}</td>
-            <td class="px-3 py-2.5 text-right ${marginColorClass(r.off.margin)}">${fmtVal(r.off.margin, 'signed1')}</td>
+            <td class="px-3 py-2.5 text-right text-slate-300">${r.onGp}</td>
+            <td class="px-3 py-2.5 text-right font-semibold text-white">${fmtVal(r.onWinPct, 'pct')}</td>
+            <td class="px-3 py-2.5 text-right text-slate-200">${fmtVal(r.onPpg, 'dec1')}</td>
+            <td class="px-3 py-2.5 text-right text-slate-300">${fmtVal(r.onOppPpg, 'dec1')}</td>
+            <td class="px-3 py-2.5 text-right font-semibold ${marginColorClass(r.onMargin)}">${fmtVal(r.onMargin, 'signed1')}</td>
+            <td class="px-3 py-2.5 text-right text-sky-300">${fmtVal(r.onTsPct, 'pct')}</td>
+            <td class="border-l border-slate-800 px-3 py-2.5 text-right text-slate-400">${r.offGp}</td>
+            <td class="px-3 py-2.5 text-right text-slate-300">${fmtVal(r.offWinPct, 'pct')}</td>
+            <td class="px-3 py-2.5 text-right ${marginColorClass(r.offMargin)}">${fmtVal(r.offMargin, 'signed1')}</td>
             <td class="border-l border-slate-800 px-3 py-2.5 text-right font-bold ${marginColorClass(r.winDiff)}">${fmtVal(r.winDiff, 'signedPct')}</td>
             <td class="px-3 py-2.5 text-right font-bold ${marginColorClass(r.netDiff)}">${fmtVal(r.netDiff, 'signed1')}</td>
           </tr>
         `).join('');
       }
 
-      // 2. 2-Man Duos
+      onOffHead.querySelectorAll('th[data-onoff-sort]').forEach((th) => {
+        th.addEventListener('click', () => {
+          const key = th.getAttribute('data-onoff-sort');
+          if (state.onOffSortKey === key) {
+            state.onOffSortDir = state.onOffSortDir === 'desc' ? 'asc' : 'desc';
+          } else {
+            state.onOffSortKey = key;
+            state.onOffSortDir = key === 'gt' ? 'asc' : 'desc';
+          }
+          renderLineups(allEnrichedRows);
+        });
+      });
+
+      // 2. 5-Man Lineups (Sortable)
+      const lineupMap = new Map();
+      games.forEach((g) => {
+        if (g.playerList.length === 5) {
+          const key = g.playerList.join(' • ');
+          if (!lineupMap.has(key)) lineupMap.set(key, []);
+          lineupMap.get(key).push(g);
+        }
+      });
+
+      const lineups5Raw = Array.from(lineupMap.entries()).map(([label, gList]) => {
+        const s = summarizeGameBucket(gList);
+        return { label, ...s };
+      });
+
+      const lineups5Cols = [{ key: 'label', label: 'Lineup (5 Players)', align: 'left' }, ...LINEUP_STAT_COLS];
+      const lineups5Head = document.getElementById('lineups5Head');
+      lineups5Head.innerHTML = `<tr>` + lineups5Cols.map((c) => {
+        const isSorted = state.lineups5SortKey === c.key;
+        const arrow = isSorted ? (state.lineups5SortDir === 'asc' ? ' ▲' : ' ▼') : '';
+        const alignClass = c.align === 'left' ? 'text-left' : 'text-right';
+        return `
+          <th data-l5-sort="${c.key}" class="cursor-pointer select-none whitespace-nowrap px-3.5 py-3 transition hover:text-white ${alignClass} ${isSorted ? 'text-sky-400' : ''}">
+            ${c.label}${arrow}
+          </th>
+        `;
+      }).join('') + `</tr>`;
+
+      const lineups5 = sortObjects(lineups5Raw, state.lineups5SortKey, state.lineups5SortDir, ['label']);
+      document.getElementById('lineups5Count').textContent = `${lineups5.length} Lineup${lineups5.length === 1 ? '' : 's'}`;
+      const lineups5Body = document.getElementById('lineups5Body');
+      if (!lineups5.length) {
+        lineups5Body.innerHTML = `<tr><td colspan="9" class="px-6 py-8 text-center text-sm text-slate-400">No 5-man lineups logged yet.</td></tr>`;
+      } else {
+        lineups5Body.innerHTML = lineups5.map((l) => `
+          <tr class="transition hover:bg-surface-800/60">
+            <td class="px-3.5 py-2.5 font-semibold text-white whitespace-nowrap">${l.label}</td>
+            <td class="px-3 py-2.5 text-right text-slate-300">${l.gp}</td>
+            <td class="px-3 py-2.5 text-right text-slate-200 whitespace-nowrap">${l.w}-${l.l}</td>
+            <td class="px-3 py-2.5 text-right font-bold text-white">${fmtVal(l.winPct, 'pct')}</td>
+            <td class="px-3 py-2.5 text-right text-slate-200">${fmtVal(l.ppg, 'dec1')}</td>
+            <td class="px-3 py-2.5 text-right text-slate-300">${fmtVal(l.oppPpg, 'dec1')}</td>
+            <td class="px-3 py-2.5 text-right font-bold ${marginColorClass(l.margin)}">${fmtVal(l.margin, 'signed1')}</td>
+            <td class="px-3 py-2.5 text-right text-sky-300">${fmtVal(l.tsPct, 'pct')}</td>
+            <td class="px-3 py-2.5 text-right text-slate-200">${fmtVal(l.apg, 'dec1')}</td>
+          </tr>
+        `).join('');
+      }
+
+      lineups5Head.querySelectorAll('th[data-l5-sort]').forEach((th) => {
+        th.addEventListener('click', () => {
+          const key = th.getAttribute('data-l5-sort');
+          if (state.lineups5SortKey === key) {
+            state.lineups5SortDir = state.lineups5SortDir === 'desc' ? 'asc' : 'desc';
+          } else {
+            state.lineups5SortKey = key;
+            state.lineups5SortDir = key === 'label' ? 'asc' : 'desc';
+          }
+          renderLineups(allEnrichedRows);
+        });
+      });
+
+      // 3. 2-Man Duos (Bottom, Min 10 GP, Sortable)
       const duoMap = new Map();
       games.forEach((g) => {
         const list = g.playerList;
@@ -1121,78 +1197,57 @@
         }
       });
 
-      const duos = Array.from(duoMap.entries())
-        .map(([label, gList]) => ({ label, stats: summarizeGameBucket(gList) }))
-        .filter((d) => d.stats.gp >= state.lineupMinGp)
-        .sort((a, b) => {
-          if (Math.abs((b.stats.winPct ?? 0) - (a.stats.winPct ?? 0)) > 1e-6) {
-            return (b.stats.winPct ?? 0) - (a.stats.winPct ?? 0);
-          }
-          if (b.stats.margin !== null && a.stats.margin !== null && Math.abs(b.stats.margin - a.stats.margin) > 1e-6) {
-            return b.stats.margin - a.stats.margin;
-          }
-          return b.stats.gp - a.stats.gp;
-        });
+      const duosRaw = Array.from(duoMap.entries())
+        .map(([label, gList]) => ({ label, ...summarizeGameBucket(gList) }))
+        .filter((d) => d.gp >= MIN_DUO_GP);
 
-      document.getElementById('duosCount').textContent = `${duos.length} Pair${duos.length === 1 ? '' : 's'}`;
+      const duoCols = [{ key: 'label', label: 'Duo', align: 'left', sticky: true }, ...LINEUP_STAT_COLS];
+      const duosHead = document.getElementById('duosHead');
+      duosHead.innerHTML = `<tr>` + duoCols.map((c) => {
+        const isSorted = state.duosSortKey === c.key;
+        const arrow = isSorted ? (state.duosSortDir === 'asc' ? ' ▲' : ' ▼') : '';
+        const stickyClass = c.sticky ? 'sticky left-0 z-20 bg-surface-850 sticky-col-shadow' : '';
+        const alignClass = c.align === 'left' ? 'text-left' : 'text-right';
+        return `
+          <th data-duo-sort="${c.key}" class="cursor-pointer select-none whitespace-nowrap px-3.5 py-3 transition hover:text-white ${stickyClass} ${alignClass} ${isSorted ? 'text-sky-400' : ''}">
+            ${c.label}${arrow}
+          </th>
+        `;
+      }).join('') + `</tr>`;
+
+      const duos = sortObjects(duosRaw, state.duosSortKey, state.duosSortDir, ['label']);
+      document.getElementById('duosCount').textContent = `${duos.length} Pair${duos.length === 1 ? '' : 's'} (10+ GP)`;
       const duosBody = document.getElementById('duosBody');
       if (!duos.length) {
-        duosBody.innerHTML = `<tr><td colspan="9" class="px-6 py-8 text-center text-sm text-slate-400">No 2-man duos have played ${state.lineupMinGp}+ games together yet.</td></tr>`;
+        duosBody.innerHTML = `<tr><td colspan="9" class="px-6 py-8 text-center text-sm text-slate-400">No 2-man duos have played 10+ games together yet.</td></tr>`;
       } else {
         duosBody.innerHTML = duos.map((d) => `
           <tr class="group transition hover:bg-surface-800/60">
             <td class="sticky left-0 z-10 bg-surface-900 px-3.5 py-2.5 font-bold text-white sticky-col-shadow group-hover:bg-surface-800 whitespace-nowrap">${d.label}</td>
-            <td class="px-3 py-2.5 text-right text-slate-300">${d.stats.gp}</td>
-            <td class="px-3 py-2.5 text-right text-slate-200 whitespace-nowrap">${d.stats.w}-${d.stats.l}</td>
-            <td class="px-3 py-2.5 text-right font-bold text-white">${fmtVal(d.stats.winPct, 'pct')}</td>
-            <td class="px-3 py-2.5 text-right text-slate-200">${fmtVal(d.stats.ppg, 'dec1')}</td>
-            <td class="px-3 py-2.5 text-right text-slate-300">${fmtVal(d.stats.oppPpg, 'dec1')}</td>
-            <td class="px-3 py-2.5 text-right font-bold ${marginColorClass(d.stats.margin)}">${fmtVal(d.stats.margin, 'signed1')}</td>
-            <td class="px-3 py-2.5 text-right text-sky-300">${fmtVal(d.stats.tsPct, 'pct')}</td>
-            <td class="px-3 py-2.5 text-right text-slate-200">${fmtVal(d.stats.apg, 'dec1')}</td>
+            <td class="px-3 py-2.5 text-right text-slate-300">${d.gp}</td>
+            <td class="px-3 py-2.5 text-right text-slate-200 whitespace-nowrap">${d.w}-${d.l}</td>
+            <td class="px-3 py-2.5 text-right font-bold text-white">${fmtVal(d.winPct, 'pct')}</td>
+            <td class="px-3 py-2.5 text-right text-slate-200">${fmtVal(d.ppg, 'dec1')}</td>
+            <td class="px-3 py-2.5 text-right text-slate-300">${fmtVal(d.oppPpg, 'dec1')}</td>
+            <td class="px-3 py-2.5 text-right font-bold ${marginColorClass(d.margin)}">${fmtVal(d.margin, 'signed1')}</td>
+            <td class="px-3 py-2.5 text-right text-sky-300">${fmtVal(d.tsPct, 'pct')}</td>
+            <td class="px-3 py-2.5 text-right text-slate-200">${fmtVal(d.apg, 'dec1')}</td>
           </tr>
         `).join('');
       }
 
-      // 3. 5-Man Lineups
-      const lineupMap = new Map();
-      games.forEach((g) => {
-        if (g.playerList.length === 5) {
-          const key = g.playerList.join(' • ');
-          if (!lineupMap.has(key)) lineupMap.set(key, []);
-          lineupMap.get(key).push(g);
-        }
-      });
-
-      const lineups5 = Array.from(lineupMap.entries())
-        .map(([label, gList]) => ({ label, stats: summarizeGameBucket(gList) }))
-        .filter((l) => l.stats.gp >= state.lineupMinGp)
-        .sort((a, b) => {
-          if (Math.abs((b.stats.winPct ?? 0) - (a.stats.winPct ?? 0)) > 1e-6) {
-            return (b.stats.winPct ?? 0) - (a.stats.winPct ?? 0);
+      duosHead.querySelectorAll('th[data-duo-sort]').forEach((th) => {
+        th.addEventListener('click', () => {
+          const key = th.getAttribute('data-duo-sort');
+          if (state.duosSortKey === key) {
+            state.duosSortDir = state.duosSortDir === 'desc' ? 'asc' : 'desc';
+          } else {
+            state.duosSortKey = key;
+            state.duosSortDir = key === 'label' ? 'asc' : 'desc';
           }
-          return b.stats.gp - a.stats.gp;
+          renderLineups(allEnrichedRows);
         });
-
-      document.getElementById('lineups5Count').textContent = `${lineups5.length} Lineup${lineups5.length === 1 ? '' : 's'}`;
-      const lineups5Body = document.getElementById('lineups5Body');
-      if (!lineups5.length) {
-        lineups5Body.innerHTML = `<tr><td colspan="9" class="px-6 py-8 text-center text-sm text-slate-400">No 5-man lineups have played ${state.lineupMinGp}+ games together yet. Try switching to <strong>1+</strong> above.</td></tr>`;
-      } else {
-        lineups5Body.innerHTML = lineups5.map((l) => `
-          <tr class="transition hover:bg-surface-800/60">
-            <td class="px-3.5 py-2.5 font-semibold text-white whitespace-nowrap">${l.label}</td>
-            <td class="px-3 py-2.5 text-right text-slate-300">${l.stats.gp}</td>
-            <td class="px-3 py-2.5 text-right text-slate-200 whitespace-nowrap">${l.stats.w}-${l.stats.l}</td>
-            <td class="px-3 py-2.5 text-right font-bold text-white">${fmtVal(l.stats.winPct, 'pct')}</td>
-            <td class="px-3 py-2.5 text-right text-slate-200">${fmtVal(l.stats.ppg, 'dec1')}</td>
-            <td class="px-3 py-2.5 text-right text-slate-300">${fmtVal(l.stats.oppPpg, 'dec1')}</td>
-            <td class="px-3 py-2.5 text-right font-bold ${marginColorClass(l.stats.margin)}">${fmtVal(l.stats.margin, 'signed1')}</td>
-            <td class="px-3 py-2.5 text-right text-sky-300">${fmtVal(l.stats.tsPct, 'pct')}</td>
-            <td class="px-3 py-2.5 text-right text-slate-200">${fmtVal(l.stats.apg, 'dec1')}</td>
-          </tr>
-        `).join('');
-      }
+      });
     }
 
     function renderGameLineCard(g, rankLabel) {
@@ -1489,16 +1544,7 @@
         `;
       }).join('') + `</tr>`;
 
-      const sorted = [...players].sort((a, b) => {
-        const av = a[state.sortKey];
-        const bv = b[state.sortKey];
-        if (state.sortKey === 'gamertag') {
-          return state.sortDir === 'asc' ? av.localeCompare(bv) : bv.localeCompare(av);
-        }
-        const aNum = av === null || av === undefined ? -9999 : av;
-        const bNum = bv === null || bv === undefined ? -9999 : bv;
-        return state.sortDir === 'asc' ? aNum - bNum : bNum - aNum;
-      });
+      const sorted = sortObjects(players, state.sortKey, state.sortDir, ['gamertag']);
 
       if (!sorted.length) {
         body.innerHTML = `<tr><td colspan="${LEADERBOARD_COLS.length}" class="px-6 py-10 text-center text-sm text-slate-400">No players with 3+ games match the selected position filter.</td></tr>`;
@@ -1759,7 +1805,7 @@
       const allPlayers = aggregatePlayers(filteredRows);
       const qualifiedPlayers = allPlayers.filter((p) => p.gp >= MIN_GP_THRESHOLD);
 
-      renderTeamSummary(filteredRows);
+      updateHeaderGamesCount(filteredRows);
       renderPlayerCards(qualifiedPlayers);
       renderLeaderboard(qualifiedPlayers);
       renderLineups(state.enrichedRows);
@@ -1851,18 +1897,6 @@
             : 'pos-pill rounded-full border border-slate-700/80 bg-surface-850 px-3.5 py-1.5 text-xs font-semibold text-slate-400 transition hover:border-slate-500 hover:text-white';
         });
         renderAll();
-      });
-    });
-
-    document.querySelectorAll('.lineup-gp-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        state.lineupMinGp = parseInt(btn.getAttribute('data-min-gp'), 10);
-        document.querySelectorAll('.lineup-gp-btn').forEach((b) => {
-          b.className = b === btn
-            ? 'lineup-gp-btn rounded-lg border border-sky-500/50 bg-sky-500/20 px-3 py-1 text-xs font-bold text-sky-300 transition'
-            : 'lineup-gp-btn rounded-lg border border-slate-700 bg-surface-850 px-3 py-1 text-xs font-semibold text-slate-400 transition hover:text-white';
-        });
-        renderLineups(state.enrichedRows);
       });
     });
 
