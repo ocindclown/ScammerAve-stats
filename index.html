@@ -433,8 +433,8 @@
       { key: 'gt', label: 'Player', align: 'left', sticky: true },
       { key: 'onGp', label: 'ON GP' },
       { key: 'onWinPct', label: 'ON Win%' },
-      { key: 'onPpg', label: 'ON PPG' },
-      { key: 'onOppPpg', label: 'ON OPP' },
+      { key: 'onOrtg', label: 'ON ORTG' },
+      { key: 'onDrtg', label: 'ON DRTG' },
       { key: 'onMargin', label: 'ON Margin' },
       { key: 'onTsPct', label: 'ON TS%' },
       { key: 'offGp', label: 'OFF GP', borderLeft: true },
@@ -1117,8 +1117,8 @@
           gt,
           onGp: on.gp,
           onWinPct: on.winPct,
-          onPpg: on.ppg,
-          onOppPpg: on.oppPpg,
+          onOrtg: on.ortg,
+          onDrtg: on.drtg,
           onMargin: on.margin,
           onTsPct: on.tsPct,
           offGp: off.gp,
@@ -1153,8 +1153,8 @@
             <td class="sticky left-0 z-10 bg-surface-900 px-3.5 py-2.5 font-bold text-white sticky-col-shadow group-hover:bg-surface-800 whitespace-nowrap">${r.gt}</td>
             <td class="px-3 py-2.5 text-right text-slate-300">${r.onGp}</td>
             <td class="px-3 py-2.5 text-right font-semibold text-white">${fmtVal(r.onWinPct, 'pct')}</td>
-            <td class="px-3 py-2.5 text-right text-slate-200">${fmtVal(r.onPpg, 'dec1')}</td>
-            <td class="px-3 py-2.5 text-right text-slate-300">${fmtVal(r.onOppPpg, 'dec1')}</td>
+            <td class="px-3 py-2.5 text-right font-semibold text-sky-300">${fmtVal(r.onOrtg, 'dec1')}</td>
+            <td class="px-3 py-2.5 text-right font-semibold text-indigo-300">${fmtVal(r.onDrtg, 'dec1')}</td>
             <td class="px-3 py-2.5 text-right font-semibold ${marginColorClass(r.onMargin)}">${fmtVal(r.onMargin, 'signed1')}</td>
             <td class="px-3 py-2.5 text-right text-sky-300">${fmtVal(r.onTsPct, 'pct')}</td>
             <td class="border-l border-slate-800 px-3 py-2.5 text-right text-slate-400">${r.offGp}</td>
@@ -1173,7 +1173,7 @@
             state.onOffSortDir = state.onOffSortDir === 'desc' ? 'asc' : 'desc';
           } else {
             state.onOffSortKey = key;
-            state.onOffSortDir = key === 'gt' ? 'asc' : 'desc';
+            state.onOffSortDir = (key === 'gt' || key === 'onDrtg') ? 'asc' : 'desc';
           }
           renderLineups(allEnrichedRows);
         });
