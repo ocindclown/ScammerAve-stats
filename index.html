@@ -208,12 +208,12 @@
           </div>
         </div>
 
-        <!-- 3. 2-Man Duos / Best Chemistry (Min 10 GP) -->
+        <!-- 3. 2-Man Duos / Best Chemistry (Min 10 GP, ORTG/DRTG/NetRtg) -->
         <div class="overflow-hidden rounded-2xl border border-slate-800 bg-surface-900 shadow-xl">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 px-4 py-3 sm:px-5">
             <div>
               <h2 class="text-sm font-bold text-white sm:text-base">2-Man Duos &amp; Chemistry</h2>
-              <p class="text-xs text-slate-400">Click any column header to sort &middot; Minimum 10 games played together</p>
+              <p class="text-xs text-slate-400">Click any column header to sort &middot; Minimum 10 games played together &middot; Includes ORTG, DRTG &amp; Net Rating</p>
             </div>
             <span id="duosCount" class="rounded-md bg-surface-800 px-2.5 py-1 text-xs font-medium text-slate-300 tabular-nums">0 Pairs</span>
           </div>
@@ -463,9 +463,9 @@
       { key: 'gp', label: 'GP' },
       { key: 'w', label: 'Record' },
       { key: 'winPct', label: 'Win%' },
-      { key: 'ppg', label: 'Team PPG' },
-      { key: 'oppPpg', label: 'OPP PPG' },
-      { key: 'margin', label: 'Margin' },
+      { key: 'ortg', label: 'ORTG' },
+      { key: 'drtg', label: 'DRTG' },
+      { key: 'netRtg', label: 'Net Rtg' },
       { key: 'tsPct', label: 'Team TS%' },
       { key: 'apg', label: 'Team APG' }
     ];
@@ -573,7 +573,7 @@
           { name: 'ORTG (Offensive Rating)', desc: 'Points scored per 100 estimated team possessions.', formula: '100 × (Team PTS ÷ (FGA − OREB + TOV + 0.44 × FTA))' },
           { name: 'DRTG (Defensive Rating)', desc: 'Points allowed per 100 estimated team possessions (tracked matchup games only).', formula: '100 × (OPP PTS ÷ Possessions)' },
           { name: 'Net Rating (Net Rtg)', desc: 'Team efficiency differential per 100 possessions across tracked matchup games.', formula: 'ORTG − DRTG' },
-          { name: '2-Man Duos', desc: 'All teammate pairs with at least 10 games played together, showing combined team record, scoring, margin, and shooting efficiency.' }
+          { name: '2-Man Duos', desc: 'All teammate pairs with at least 10 games played together, showing combined team record, ORTG, DRTG, Net Rtg, TS%, and APG.' }
         ]
       }
     ];
@@ -590,7 +590,7 @@
       onOffPosFilters: {},
       lineups5SortKey: 'netRtg',
       lineups5SortDir: 'desc',
-      duosSortKey: 'winPct',
+      duosSortKey: 'netRtg',
       duosSortDir: 'desc',
       compareA: '',
       compareB: ''
@@ -1291,7 +1291,7 @@
         });
       });
 
-      // 3. 2-Man Duos (Bottom, Min 10 GP, Sortable)
+      // 3. 2-Man Duos (Bottom, Min 10 GP, ORTG / DRTG / NetRtg, Sortable)
       const duoMap = new Map();
       games.forEach((g) => {
         const list = g.playerList;
@@ -1334,9 +1334,9 @@
             <td class="px-3 py-2.5 text-right text-slate-300">${d.gp}</td>
             <td class="px-3 py-2.5 text-right text-slate-200 whitespace-nowrap">${d.w}-${d.l}</td>
             <td class="px-3 py-2.5 text-right font-bold text-white">${fmtVal(d.winPct, 'pct')}</td>
-            <td class="px-3 py-2.5 text-right text-slate-200">${fmtVal(d.ppg, 'dec1')}</td>
-            <td class="px-3 py-2.5 text-right text-slate-300">${fmtVal(d.oppPpg, 'dec1')}</td>
-            <td class="px-3 py-2.5 text-right font-bold ${marginColorClass(d.margin)}">${fmtVal(d.margin, 'signed1')}</td>
+            <td class="px-3 py-2.5 text-right font-semibold text-sky-300">${fmtVal(d.ortg, 'dec1')}</td>
+            <td class="px-3 py-2.5 text-right font-semibold text-indigo-300">${fmtVal(d.drtg, 'dec1')}</td>
+            <td class="px-3 py-2.5 text-right font-bold ${marginColorClass(d.netRtg)}">${fmtVal(d.netRtg, 'signed1')}</td>
             <td class="px-3 py-2.5 text-right text-sky-300">${fmtVal(d.tsPct, 'pct')}</td>
             <td class="px-3 py-2.5 text-right text-slate-200">${fmtVal(d.apg, 'dec1')}</td>
           </tr>
@@ -1350,7 +1350,7 @@
             state.duosSortDir = state.duosSortDir === 'desc' ? 'asc' : 'desc';
           } else {
             state.duosSortKey = key;
-            state.duosSortDir = key === 'label' ? 'asc' : 'desc';
+            state.duosSortDir = (key === 'label' || key === 'drtg') ? 'asc' : 'desc';
           }
           renderLineups(allEnrichedRows);
         });
