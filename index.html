@@ -206,7 +206,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 px-3 py-2.5 sm:px-5 sm:py-3">
             <div>
               <h2 class="text-sm font-bold text-white sm:text-base">5-Man Lineups (PG-SG-SF-PF-C)</h2>
-              <p class="text-[11px] text-slate-400 sm:text-xs">Min 5 GP &middot; ORTG, DRTG &amp; Net Rating</p>
+              <p class="text-[11px] text-slate-400 sm:text-xs">Min 5 GP &middot; ORTG, DRTG, Net Rtg, REB&plusmn; &amp; TRB%</p>
             </div>
             <div class="flex items-center gap-2">
               <select id="lineups5MobileSort" aria-label="Sort 5-man lineups" class="rounded-md border border-slate-700 bg-surface-850 px-2 py-1 text-[10px] font-semibold text-sky-300 focus:border-sky-500 focus:outline-none sm:hidden">
@@ -214,6 +214,8 @@
                 <option value="winPct">Sort: Win%</option>
                 <option value="ortg">Sort: ORTG</option>
                 <option value="drtg">Sort: DRTG</option>
+                <option value="teamRebMargin">Sort: REB&plusmn;</option>
+                <option value="teamTrbPct">Sort: TRB%</option>
                 <option value="gp">Sort: GP</option>
                 <option value="margin">Sort: Margin</option>
                 <option value="tsPct">Sort: TS%</option>
@@ -238,7 +240,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 px-3 py-2.5 sm:px-5 sm:py-3">
             <div>
               <h2 class="text-sm font-bold text-white sm:text-base">2-Man Duos &amp; Chemistry</h2>
-              <p class="text-[11px] text-slate-400 sm:text-xs">Min 10 GP together &middot; ORTG, DRTG &amp; Net Rating</p>
+              <p class="text-[11px] text-slate-400 sm:text-xs">Min 10 GP together &middot; ORTG, DRTG, Net Rtg, REB&plusmn; &amp; TRB%</p>
             </div>
             <div class="flex items-center gap-2">
               <select id="duosMobileSort" aria-label="Sort 2-man duos" class="rounded-md border border-slate-700 bg-surface-850 px-2 py-1 text-[10px] font-semibold text-sky-300 focus:border-sky-500 focus:outline-none sm:hidden">
@@ -246,6 +248,8 @@
                 <option value="winPct">Sort: Win%</option>
                 <option value="ortg">Sort: ORTG</option>
                 <option value="drtg">Sort: DRTG</option>
+                <option value="teamRebMargin">Sort: REB&plusmn;</option>
+                <option value="teamTrbPct">Sort: TRB%</option>
                 <option value="gp">Sort: GP</option>
                 <option value="tsPct">Sort: TS%</option>
                 <option value="apg">Sort: APG</option>
@@ -453,6 +457,7 @@
       { key: 'ptsShare', label: 'PTS%', fmt: 'pct' },
       { key: 'astShare', label: 'AST%', fmt: 'pct' },
       { key: 'rebShare', label: 'REB%', fmt: 'pct' },
+      { key: 'trbPct', label: 'TRB%', fmt: 'pct' },
       { key: 'tovPct', label: 'TOV%', fmt: 'pct' },
       { key: 'pps', label: 'PPS', fmt: 'dec2' },
       { key: 'ptsCreated', label: 'PTS Created', fmt: 'dec1' },
@@ -460,6 +465,7 @@
       { key: 'defScore', label: 'DEF Score', fmt: 'dec1' },
       { key: 'oppPpg', label: 'OPP PTS', fmt: 'dec1' },
       { key: 'ptsMargin', label: 'Margin', fmt: 'signed1' },
+      { key: 'rebMargin', label: 'REB Margin', fmt: 'signed1' },
       { key: 'oppFgPct', label: 'OPP FG%', fmt: 'pct' },
       { key: 'oppTpPct', label: 'OPP 3P%', fmt: 'pct' },
       { key: 'oppTovPg', label: 'OPP TOV', fmt: 'dec1' },
@@ -476,12 +482,15 @@
       { key: 'onOrtg', label: 'ON ORTG' },
       { key: 'onDrtg', label: 'ON DRTG' },
       { key: 'onNetRtg', label: 'ON Net Rtg' },
+      { key: 'onRebMargin', label: 'ON REB±' },
       { key: 'offGp', label: 'OFF GP', borderLeft: true },
       { key: 'offWinPct', label: 'OFF Win%' },
       { key: 'offNetRtg', label: 'OFF Net Rtg' },
+      { key: 'offRebMargin', label: 'OFF REB±' },
       { key: 'winDiff', label: 'Win% Diff', borderLeft: true },
       { key: 'netDiff', label: 'Net Diff' },
-      { key: 'netRtgDiff', label: 'Net Rtg Diff' }
+      { key: 'netRtgDiff', label: 'Net Rtg Diff' },
+      { key: 'rebDiff', label: 'REB± Diff' }
     ];
 
     const LINEUP5_STAT_COLS = [
@@ -491,6 +500,8 @@
       { key: 'ortg', label: 'ORTG' },
       { key: 'drtg', label: 'DRTG' },
       { key: 'netRtg', label: 'Net Rtg' },
+      { key: 'teamRebMargin', label: 'REB±' },
+      { key: 'teamTrbPct', label: 'TRB%' },
       { key: 'ppg', label: 'Team PPG' },
       { key: 'oppPpg', label: 'OPP PPG' },
       { key: 'margin', label: 'Margin' },
@@ -505,6 +516,8 @@
       { key: 'ortg', label: 'ORTG' },
       { key: 'drtg', label: 'DRTG' },
       { key: 'netRtg', label: 'Net Rtg' },
+      { key: 'teamRebMargin', label: 'REB±' },
+      { key: 'teamTrbPct', label: 'TRB%' },
       { key: 'tsPct', label: 'Team TS%' },
       { key: 'apg', label: 'Team APG' }
     ];
@@ -542,6 +555,7 @@
           { key: 'ptsShare', label: 'PTS Share%', fmt: 'pct', higherBetter: true },
           { key: 'astShare', label: 'AST Share%', fmt: 'pct', higherBetter: true },
           { key: 'rebShare', label: 'REB Share%', fmt: 'pct', higherBetter: true },
+          { key: 'trbPct', label: 'True Rebound (TRB%)', fmt: 'pct', higherBetter: true },
           { key: 'tovPct', label: 'TOV%', fmt: 'pct', higherBetter: false },
           { key: 'astTo', label: 'AST / TO Ratio', fmt: 'dec2', higherBetter: true },
           { key: 'ptsCreated', label: 'Points Created', fmt: 'dec1', higherBetter: true }
@@ -554,6 +568,7 @@
           { key: 'defScore', label: 'DEF Score', fmt: 'dec1', higherBetter: true },
           { key: 'oppPpg', label: 'OPP PTS Allowed', fmt: 'dec1', higherBetter: false },
           { key: 'ptsMargin', label: 'Matchup Margin', fmt: 'signed1', higherBetter: true },
+          { key: 'rebMargin', label: 'Rebound Margin', fmt: 'signed1', higherBetter: true },
           { key: 'oppFgPct', label: 'OPP FG% Allowed', fmt: 'pct', higherBetter: false },
           { key: 'oppTpPct', label: 'OPP 3P% Allowed', fmt: 'pct', higherBetter: false },
           { key: 'oppTovPg', label: 'OPP TOV Forced', fmt: 'dec1', higherBetter: true }
@@ -583,10 +598,12 @@
         ]
       },
       {
-        title: 'Team Share & Efficiency',
+        title: 'Team Share & Rebounding Impact',
         items: [
           { name: 'USG% (Usage Rate)', desc: 'Share of team possessions finished by a player while on the floor (volume stat, highlighted yellow in Compare).', formula: '(FGA + 0.44×FTA + TOV) ÷ Team Total' },
           { name: 'PTS% / AST% / REB%', desc: 'Share of the team’s total points, made field goals assisted, and total rebounds.' },
+          { name: 'TRB% (True Rebound Rate)', desc: 'Share of all rebounds in the game (both teams combined) secured by the player or lineup.', formula: 'REB ÷ (Team REB + OPP Team REB)' },
+          { name: 'REB Margin / REB±', desc: 'Individual matchup rebound differential (REB − OPP_REB) or team rebound differential per game (Team REB − OPP Team REB).' },
           { name: 'TOV%', desc: 'Percentage of a player’s used possessions that end in a turnover.', formula: 'TOV ÷ (FGA + 0.44×FTA + TOV)' },
           { name: 'AST / TO', desc: 'Assists per turnover. Measures ball security and playmaking efficiency.' },
           { name: 'PTS Created', desc: 'Direct points scored plus estimated points generated off assists.', formula: 'PTS + (2.2 × AST)' }
@@ -607,12 +624,12 @@
         title: 'Lineups & On/Off',
         items: [
           { name: 'ON / OFF Splits', desc: 'Game-level team performance in games a player played (ON, optionally filtered to a single position via their row dropdown) vs. all other games (OFF).' },
-          { name: 'Win% Diff / Net Diff / Net Rtg Diff', desc: 'Differences between ON and OFF games (ON − OFF). Net Diff is raw point margin per game; Net Rtg Diff is efficiency differential per 100 possessions.' },
+          { name: 'Win% Diff / Net Diff / Net Rtg Diff / REB± Diff', desc: 'Differences between ON and OFF games (ON − OFF). Net Diff is raw point margin; Net Rtg Diff is per 100 possessions; REB± Diff is team rebounding margin per game.' },
           { name: '5-Man Lineups', desc: 'Exact 5-player combinations displayed in PG-SG-SF-PF-C order (minimum 5 games played together).' },
           { name: 'ORTG (Offensive Rating)', desc: 'Points scored per 100 estimated team possessions.', formula: '100 × (Team PTS ÷ (FGA − OREB + TOV + 0.44 × FTA))' },
           { name: 'DRTG (Defensive Rating)', desc: 'Points allowed per 100 estimated team possessions (tracked matchup games only).', formula: '100 × (OPP PTS ÷ Possessions)' },
           { name: 'Net Rating (Net Rtg)', desc: 'Team efficiency differential per 100 possessions across tracked matchup games.', formula: 'ORTG − DRTG' },
-          { name: '2-Man Duos', desc: 'All teammate pairs with at least 10 games played together, showing combined team record, ORTG, DRTG, Net Rtg, TS%, and APG.' }
+          { name: '2-Man Duos', desc: 'All teammate pairs with at least 10 games played together, showing combined record, ORTG, DRTG, Net Rtg, REB±, TRB%, TS%, and APG.' }
         ]
       }
     ];
@@ -815,7 +832,7 @@
       const teamTotals = {};
       rawRows.forEach((r) => {
         if (!teamTotals[r.date]) {
-          teamTotals[r.date] = { pts: 0, fgm: 0, fga: 0, fta: 0, reb: 0, tov: 0, possUsed: 0 };
+          teamTotals[r.date] = { pts: 0, fgm: 0, fga: 0, fta: 0, reb: 0, oppReb: 0, hasOppReb: false, tov: 0, possUsed: 0 };
         }
         const t = teamTotals[r.date];
         t.pts += r.pts;
@@ -825,6 +842,10 @@
         t.reb += r.reb;
         t.tov += r.tov;
         t.possUsed += r.fga + 0.44 * r.fta + r.tov;
+        if (r.hasOpp && r.oppReb !== null) {
+          t.oppReb += r.oppReb;
+          t.hasOppReb = true;
+        }
       });
 
       return rawRows.map((r) => {
@@ -844,6 +865,9 @@
         const ptsShare = safeDiv(r.pts, t.pts);
         const astShare = safeDiv(r.ast, t.fgm);
         const rebShare = safeDiv(r.reb, t.reb);
+        const totalGameReb = t.hasOppReb ? t.reb + t.oppReb : 0;
+        const trbPct = (t.hasOppReb && totalGameReb > 0) ? r.reb / totalGameReb : null;
+        const rebMargin = (r.hasOpp && r.oppReb !== null) ? r.reb - r.oppReb : null;
         const ptsCreated = r.pts + r.ast * 2.2;
         const tpar = safeDiv(r.tpa, r.fga);
         const tovPct = safeDiv(r.tov, possUsed);
@@ -865,7 +889,7 @@
           ...r,
           twoPM, twoPA, tsa, possUsed,
           tsPct, astTo, gameScore,
-          usgPct, ptsShare, astShare, rebShare,
+          usgPct, ptsShare, astShare, rebShare, trbPct, rebMargin,
           ptsCreated, tpar, tovPct, pps, twoPct, stocks, defScore,
           oppFgPct, oppTpPct, ptsMargin,
           dd, td, ddTdFlag,
@@ -886,8 +910,10 @@
             fgm: 0, fga: 0, tpm: 0, tpa: 0, ftm: 0, fta: 0,
             twoPM: 0, twoPA: 0, tsa: 0, possUsed: 0,
             teamPts: 0, teamFgm: 0, teamReb: 0, teamPossUsed: 0,
+            trbRebSum: 0, totalGameRebSum: 0,
             gameScoreSum: 0, ptsCreatedSum: 0, stocksSum: 0, defScoreSum: 0,
             oppGp: 0, oppPtsSum: 0, oppFgmSum: 0, oppFgaSum: 0, oppTpmSum: 0, oppTpaSum: 0, oppTovSum: 0,
+            oppRebGp: 0, rebMarginSum: 0,
             marginPtsSum: 0,
             dd: 0, td: 0, lastGrade: r.grade
           });
@@ -917,6 +943,10 @@
         p.teamFgm += r.teamTotals.fgm;
         p.teamReb += r.teamTotals.reb;
         p.teamPossUsed += r.teamTotals.possUsed;
+        if (r.teamTotals.hasOppReb && (r.teamTotals.reb + r.teamTotals.oppReb) > 0) {
+          p.trbRebSum += r.reb;
+          p.totalGameRebSum += (r.teamTotals.reb + r.teamTotals.oppReb);
+        }
         p.gameScoreSum += r.gameScore;
         p.ptsCreatedSum += r.ptsCreated;
         p.stocksSum += r.stocks;
@@ -930,6 +960,10 @@
           p.oppTpmSum += r.oppTpm || 0;
           p.oppTpaSum += r.oppTpa || 0;
           p.oppTovSum += r.oppTov || 0;
+        }
+        if (r.hasOpp && r.oppReb !== null) {
+          p.oppRebGp += 1;
+          p.rebMarginSum += (r.reb - r.oppReb);
         }
         p.dd += r.dd;
         p.td += r.td;
@@ -958,6 +992,8 @@
         ptsShare: safeDiv(p.pts, p.teamPts),
         astShare: safeDiv(p.ast, p.teamFgm),
         rebShare: safeDiv(p.reb, p.teamReb),
+        trbPct: p.totalGameRebSum > 0 ? p.trbRebSum / p.totalGameRebSum : null,
+        rebMargin: p.oppRebGp > 0 ? p.rebMarginSum / p.oppRebGp : null,
         tovPct: safeDiv(p.tov, p.possUsed),
         pps: safeDiv(p.pts, p.tsa),
         ptsCreated: safeDiv(p.ptsCreatedSum, p.gp),
@@ -993,6 +1029,9 @@
             teamOreb: 0,
             teamTov: 0,
             teamFta: 0,
+            teamReb: 0,
+            oppTeamReb: 0,
+            hasOppReb: false,
             hasOpp: false,
             oppPts: 0
           });
@@ -1007,9 +1046,14 @@
         g.teamOreb += r.oreb;
         g.teamTov += r.tov;
         g.teamFta += r.fta;
+        g.teamReb += r.reb;
         if (r.hasOpp && r.oppPts !== null) {
           g.hasOpp = true;
           g.oppPts += r.oppPts;
+        }
+        if (r.hasOpp && r.oppReb !== null) {
+          g.hasOppReb = true;
+          g.oppTeamReb += r.oppReb;
         }
       });
 
@@ -1027,7 +1071,8 @@
           playerList: Array.from(g.players).sort((a, b) => a.localeCompare(b)),
           orderedLineup,
           poss,
-          margin: g.hasOpp ? g.teamPts - g.oppPts : null
+          margin: g.hasOpp ? g.teamPts - g.oppPts : null,
+          rebMargin: g.hasOppReb ? g.teamReb - g.oppTeamReb : null
         };
       });
     }
@@ -1037,11 +1082,13 @@
       if (!gp) {
         return {
           gp: 0, w: 0, l: 0, winPct: null, ppg: null, apg: null,
-          tsPct: null, oppPpg: null, margin: null, ortg: null, drtg: null, netRtg: null
+          tsPct: null, oppPpg: null, margin: null, ortg: null, drtg: null, netRtg: null,
+          teamRebMargin: null, teamTrbPct: null
         };
       }
       let w = 0, l = 0, pts = 0, ast = 0, tsa = 0, poss = 0;
       let oppGp = 0, oppPts = 0, marginSum = 0, oppPoss = 0, ptsInOppGames = 0;
+      let oppRebGp = 0, rebMarginSum = 0, teamRebInOpp = 0, oppRebInOpp = 0;
       games.forEach((g) => {
         if (g.result === 'W') w++;
         else if (g.result === 'L') l++;
@@ -1056,10 +1103,18 @@
           oppPoss += g.poss;
           ptsInOppGames += g.teamPts;
         }
+        if (g.hasOppReb) {
+          oppRebGp++;
+          rebMarginSum += (g.teamReb - g.oppTeamReb);
+          teamRebInOpp += g.teamReb;
+          oppRebInOpp += g.oppTeamReb;
+        }
       });
       const ortg = poss > 0 ? (pts / poss) * 100 : null;
       const drtg = (oppGp > 0 && oppPoss > 0) ? (oppPts / oppPoss) * 100 : null;
       const netRtg = (oppGp > 0 && oppPoss > 0) ? ((ptsInOppGames - oppPts) / oppPoss) * 100 : null;
+      const teamRebMargin = oppRebGp > 0 ? rebMarginSum / oppRebGp : null;
+      const teamTrbPct = (teamRebInOpp + oppRebInOpp) > 0 ? teamRebInOpp / (teamRebInOpp + oppRebInOpp) : null;
       return {
         gp, w, l,
         winPct: safeDiv(w, gp),
@@ -1070,7 +1125,9 @@
         margin: oppGp > 0 ? marginSum / oppGp : null,
         ortg,
         drtg,
-        netRtg
+        netRtg,
+        teamRebMargin,
+        teamTrbPct
       };
     }
 
@@ -1153,7 +1210,7 @@
       const games = buildGameObjects(allEnrichedRows);
       document.getElementById('onOffGameCount').textContent = `${games.length} Game${games.length === 1 ? '' : 's'}`;
 
-      // 1. Squad On/Off (Per-player position dropdown + Net Rtg + raw Net Diff)
+      // 1. Squad On/Off (Per-player position dropdown + Net Rtg + REB±)
       const playerPositionsMap = new Map();
       games.forEach((g) => {
         g.entries.forEach((e) => {
@@ -1186,6 +1243,7 @@
         const winDiff = (on.winPct !== null && off.winPct !== null) ? on.winPct - off.winPct : null;
         const netDiff = (on.margin !== null && off.margin !== null) ? on.margin - off.margin : null;
         const netRtgDiff = (on.netRtg !== null && off.netRtg !== null) ? on.netRtg - off.netRtg : null;
+        const rebDiff = (on.teamRebMargin !== null && off.teamRebMargin !== null) ? on.teamRebMargin - off.teamRebMargin : null;
 
         return {
           gt,
@@ -1197,12 +1255,15 @@
           onOrtg: on.ortg,
           onDrtg: on.drtg,
           onNetRtg: on.netRtg,
+          onRebMargin: on.teamRebMargin,
           offGp: off.gp,
           offWinPct: off.winPct,
           offNetRtg: off.netRtg,
+          offRebMargin: off.teamRebMargin,
           winDiff,
           netDiff,
-          netRtgDiff
+          netRtgDiff,
+          rebDiff
         };
       }).filter((r) => r.totalGp >= MIN_GP_THRESHOLD);
 
@@ -1223,7 +1284,7 @@
       const onOffRows = sortObjects(onOffRaw, state.onOffSortKey, state.onOffSortDir, ['gt']);
       const onOffBody = document.getElementById('onOffBody');
       if (!onOffRows.length) {
-        onOffBody.innerHTML = `<tr><td colspan="12" class="px-6 py-8 text-center text-sm text-slate-400">Need players with 3+ games played to display On/Off splits.</td></tr>`;
+        onOffBody.innerHTML = `<tr><td colspan="${ON_OFF_COLS.length}" class="px-6 py-8 text-center text-sm text-slate-400">Need players with 3+ games played to display On/Off splits.</td></tr>`;
       } else {
         onOffBody.innerHTML = onOffRows.map((r) => {
           const posOptions = ['All', ...r.availablePositions]
@@ -1244,12 +1305,15 @@
               <td class="px-2 py-2 text-right font-semibold text-sky-300 sm:px-3 sm:py-2.5">${fmtVal(r.onOrtg, 'dec1')}</td>
               <td class="px-2 py-2 text-right font-semibold text-indigo-300 sm:px-3 sm:py-2.5">${fmtVal(r.onDrtg, 'dec1')}</td>
               <td class="px-2 py-2 text-right font-semibold sm:px-3 sm:py-2.5 ${marginColorClass(r.onNetRtg)}">${fmtVal(r.onNetRtg, 'signed1')}</td>
+              <td class="px-2 py-2 text-right font-semibold sm:px-3 sm:py-2.5 ${marginColorClass(r.onRebMargin)}">${fmtVal(r.onRebMargin, 'signed1')}</td>
               <td class="border-l border-slate-800 px-2 py-2 text-right text-slate-400 sm:px-3 sm:py-2.5">${r.offGp}</td>
               <td class="px-2 py-2 text-right text-slate-300 sm:px-3 sm:py-2.5">${fmtVal(r.offWinPct, 'pct')}</td>
               <td class="px-2 py-2 text-right sm:px-3 sm:py-2.5 ${marginColorClass(r.offNetRtg)}">${fmtVal(r.offNetRtg, 'signed1')}</td>
+              <td class="px-2 py-2 text-right sm:px-3 sm:py-2.5 ${marginColorClass(r.offRebMargin)}">${fmtVal(r.offRebMargin, 'signed1')}</td>
               <td class="border-l border-slate-800 px-2 py-2 text-right font-bold sm:px-3 sm:py-2.5 ${marginColorClass(r.winDiff)}">${fmtVal(r.winDiff, 'signedPct')}</td>
               <td class="px-2 py-2 text-right font-bold sm:px-3 sm:py-2.5 ${marginColorClass(r.netDiff)}">${fmtVal(r.netDiff, 'signed1')}</td>
               <td class="px-2 py-2 text-right font-bold sm:px-3 sm:py-2.5 ${marginColorClass(r.netRtgDiff)}">${fmtVal(r.netRtgDiff, 'signed1')}</td>
+              <td class="px-2 py-2 text-right font-bold sm:px-3 sm:py-2.5 ${marginColorClass(r.rebDiff)}">${fmtVal(r.rebDiff, 'signed1')}</td>
             </tr>
           `;
         }).join('');
@@ -1276,7 +1340,7 @@
         });
       });
 
-      // 2. 5-Man Lineups (Min 5 GP, PG-SG-SF-PF-C, ORTG / DRTG / NetRtg)
+      // 2. 5-Man Lineups (Min 5 GP, PG-SG-SF-PF-C, ORTG / DRTG / NetRtg / REB± / TRB%)
       const lineupMap = new Map();
       games.forEach((g) => {
         if (g.orderedLineup.length === 5) {
@@ -1313,7 +1377,7 @@
 
       if (!lineups5.length) {
         lineups5Cards.innerHTML = `<div class="rounded-xl border border-dashed border-slate-700 bg-surface-950/60 p-6 text-center text-xs text-slate-400">No 5-man lineups have played 5+ games together yet.</div>`;
-        lineups5Body.innerHTML = `<tr><td colspan="12" class="px-6 py-8 text-center text-sm text-slate-400">No 5-man lineups have played 5+ games together yet.</td></tr>`;
+        lineups5Body.innerHTML = `<tr><td colspan="${lineups5Cols.length}" class="px-6 py-8 text-center text-sm text-slate-400">No 5-man lineups have played 5+ games together yet.</td></tr>`;
       } else {
         // Mobile Cards
         lineups5Cards.innerHTML = lineups5.map((l) => `
@@ -1328,9 +1392,11 @@
                 <span class="block text-xs font-bold ${marginColorClass(l.netRtg)}">${fmtVal(l.netRtg, 'signed1')}</span>
               </div>
             </div>
-            <div class="mt-2.5 grid grid-cols-4 gap-1.5 border-t border-slate-800/80 pt-2 text-center">
+            <div class="mt-2.5 grid grid-cols-3 gap-1.5 border-t border-slate-800/80 pt-2 text-center">
               <div class="rounded-lg bg-surface-900 px-1.5 py-1"><span class="block text-[9px] font-bold uppercase text-slate-500">ORTG</span><span class="text-xs font-semibold text-sky-300">${fmtVal(l.ortg, 'dec1')}</span></div>
               <div class="rounded-lg bg-surface-900 px-1.5 py-1"><span class="block text-[9px] font-bold uppercase text-slate-500">DRTG</span><span class="text-xs font-semibold text-indigo-300">${fmtVal(l.drtg, 'dec1')}</span></div>
+              <div class="rounded-lg bg-surface-900 px-1.5 py-1"><span class="block text-[9px] font-bold uppercase text-slate-500">REB&plusmn;</span><span class="text-xs font-bold ${marginColorClass(l.teamRebMargin)}">${fmtVal(l.teamRebMargin, 'signed1')}</span></div>
+              <div class="rounded-lg bg-surface-900 px-1.5 py-1"><span class="block text-[9px] font-bold uppercase text-slate-500">TRB%</span><span class="text-xs font-semibold text-emerald-300">${fmtVal(l.teamTrbPct, 'pct')}</span></div>
               <div class="rounded-lg bg-surface-900 px-1.5 py-1"><span class="block text-[9px] font-bold uppercase text-slate-500">TS%</span><span class="text-xs font-semibold text-slate-100">${fmtVal(l.tsPct, 'pct')}</span></div>
               <div class="rounded-lg bg-surface-900 px-1.5 py-1"><span class="block text-[9px] font-bold uppercase text-slate-500">APG</span><span class="text-xs font-semibold text-slate-100">${fmtVal(l.apg, 'dec1')}</span></div>
             </div>
@@ -1347,6 +1413,8 @@
             <td class="px-3 py-2.5 text-right font-semibold text-sky-300">${fmtVal(l.ortg, 'dec1')}</td>
             <td class="px-3 py-2.5 text-right font-semibold text-indigo-300">${fmtVal(l.drtg, 'dec1')}</td>
             <td class="px-3 py-2.5 text-right font-bold ${marginColorClass(l.netRtg)}">${fmtVal(l.netRtg, 'signed1')}</td>
+            <td class="px-3 py-2.5 text-right font-bold ${marginColorClass(l.teamRebMargin)}">${fmtVal(l.teamRebMargin, 'signed1')}</td>
+            <td class="px-3 py-2.5 text-right font-semibold text-emerald-300">${fmtVal(l.teamTrbPct, 'pct')}</td>
             <td class="px-3 py-2.5 text-right text-slate-200">${fmtVal(l.ppg, 'dec1')}</td>
             <td class="px-3 py-2.5 text-right text-slate-300">${fmtVal(l.oppPpg, 'dec1')}</td>
             <td class="px-3 py-2.5 text-right font-bold ${marginColorClass(l.margin)}">${fmtVal(l.margin, 'signed1')}</td>
@@ -1369,7 +1437,7 @@
         });
       });
 
-      // 3. 2-Man Duos (Bottom, Min 10 GP, ORTG / DRTG / NetRtg)
+      // 3. 2-Man Duos (Bottom, Min 10 GP, ORTG / DRTG / NetRtg / REB± / TRB%)
       const duoMap = new Map();
       games.forEach((g) => {
         const list = g.playerList;
@@ -1413,7 +1481,7 @@
 
       if (!duos.length) {
         duosCards.innerHTML = `<div class="rounded-xl border border-dashed border-slate-700 bg-surface-950/60 p-6 text-center text-xs text-slate-400">No 2-man duos have played 10+ games together yet.</div>`;
-        duosBody.innerHTML = `<tr><td colspan="9" class="px-6 py-8 text-center text-sm text-slate-400">No 2-man duos have played 10+ games together yet.</td></tr>`;
+        duosBody.innerHTML = `<tr><td colspan="${duoCols.length}" class="px-6 py-8 text-center text-sm text-slate-400">No 2-man duos have played 10+ games together yet.</td></tr>`;
       } else {
         // Mobile Cards
         duosCards.innerHTML = duos.map((d) => `
@@ -1428,9 +1496,11 @@
                 <span class="block text-xs font-bold ${marginColorClass(d.netRtg)}">${fmtVal(d.netRtg, 'signed1')}</span>
               </div>
             </div>
-            <div class="mt-2.5 grid grid-cols-4 gap-1.5 border-t border-slate-800/80 pt-2 text-center">
+            <div class="mt-2.5 grid grid-cols-3 gap-1.5 border-t border-slate-800/80 pt-2 text-center">
               <div class="rounded-lg bg-surface-900 px-1.5 py-1"><span class="block text-[9px] font-bold uppercase text-slate-500">ORTG</span><span class="text-xs font-semibold text-sky-300">${fmtVal(d.ortg, 'dec1')}</span></div>
               <div class="rounded-lg bg-surface-900 px-1.5 py-1"><span class="block text-[9px] font-bold uppercase text-slate-500">DRTG</span><span class="text-xs font-semibold text-indigo-300">${fmtVal(d.drtg, 'dec1')}</span></div>
+              <div class="rounded-lg bg-surface-900 px-1.5 py-1"><span class="block text-[9px] font-bold uppercase text-slate-500">REB&plusmn;</span><span class="text-xs font-bold ${marginColorClass(d.teamRebMargin)}">${fmtVal(d.teamRebMargin, 'signed1')}</span></div>
+              <div class="rounded-lg bg-surface-900 px-1.5 py-1"><span class="block text-[9px] font-bold uppercase text-slate-500">TRB%</span><span class="text-xs font-semibold text-emerald-300">${fmtVal(d.teamTrbPct, 'pct')}</span></div>
               <div class="rounded-lg bg-surface-900 px-1.5 py-1"><span class="block text-[9px] font-bold uppercase text-slate-500">TS%</span><span class="text-xs font-semibold text-slate-100">${fmtVal(d.tsPct, 'pct')}</span></div>
               <div class="rounded-lg bg-surface-900 px-1.5 py-1"><span class="block text-[9px] font-bold uppercase text-slate-500">APG</span><span class="text-xs font-semibold text-slate-100">${fmtVal(d.apg, 'dec1')}</span></div>
             </div>
@@ -1449,6 +1519,8 @@
             <td class="px-3 py-2.5 text-right font-semibold text-sky-300">${fmtVal(d.ortg, 'dec1')}</td>
             <td class="px-3 py-2.5 text-right font-semibold text-indigo-300">${fmtVal(d.drtg, 'dec1')}</td>
             <td class="px-3 py-2.5 text-right font-bold ${marginColorClass(d.netRtg)}">${fmtVal(d.netRtg, 'signed1')}</td>
+            <td class="px-3 py-2.5 text-right font-bold ${marginColorClass(d.teamRebMargin)}">${fmtVal(d.teamRebMargin, 'signed1')}</td>
+            <td class="px-3 py-2.5 text-right font-semibold text-emerald-300">${fmtVal(d.teamTrbPct, 'pct')}</td>
             <td class="px-3 py-2.5 text-right text-sky-300">${fmtVal(d.tsPct, 'pct')}</td>
             <td class="px-3 py-2.5 text-right text-slate-200">${fmtVal(d.apg, 'dec1')}</td>
           </tr>
@@ -1698,11 +1770,12 @@
 
             <div class="mt-4 border-t border-slate-800/80 pt-3.5">
               <p class="mb-2 text-[10px] font-bold uppercase tracking-wider text-slate-500">Team Share &amp; Efficiency</p>
-              <div class="grid grid-cols-3 gap-2 text-xs tabular-nums sm:grid-cols-5">
+              <div class="grid grid-cols-3 gap-2 text-xs tabular-nums sm:grid-cols-6">
                 <div class="rounded-lg bg-surface-850 px-2 py-1.5"><span class="block text-[10px] text-slate-400">USG%</span><span class="font-bold text-amber-300">${fmtVal(p.usgPct, 'pct')}</span></div>
                 <div class="rounded-lg bg-surface-850 px-2 py-1.5"><span class="block text-[10px] text-slate-400">PTS%</span><span class="font-semibold text-slate-100">${fmtVal(p.ptsShare, 'pct')}</span></div>
                 <div class="rounded-lg bg-surface-850 px-2 py-1.5"><span class="block text-[10px] text-slate-400">AST%</span><span class="font-semibold text-slate-100">${fmtVal(p.astShare, 'pct')}</span></div>
                 <div class="rounded-lg bg-surface-850 px-2 py-1.5"><span class="block text-[10px] text-slate-400">REB%</span><span class="font-semibold text-slate-100">${fmtVal(p.rebShare, 'pct')}</span></div>
+                <div class="rounded-lg bg-surface-850 px-2 py-1.5"><span class="block text-[10px] text-slate-400">TRB%</span><span class="font-bold text-emerald-300">${fmtVal(p.trbPct, 'pct')}</span></div>
                 <div class="rounded-lg bg-surface-850 px-2 py-1.5"><span class="block text-[10px] text-slate-400">TOV%</span><span class="font-semibold text-slate-100">${fmtVal(p.tovPct, 'pct')}</span></div>
                 <div class="rounded-lg bg-surface-850 px-2 py-1.5"><span class="block text-[10px] text-slate-400">PPS</span><span class="font-semibold text-slate-100">${fmtVal(p.pps, 'dec2')}</span></div>
                 <div class="rounded-lg bg-surface-850 px-2 py-1.5"><span class="block text-[10px] text-slate-400">AST/TO</span><span class="font-semibold text-slate-100">${fmtVal(p.astTo, 'dec2')}</span></div>
@@ -1717,10 +1790,11 @@
                 <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Defense &amp; Matchup</p>
                 ${p.oppGp > 0 ? `<span class="text-[10px] text-slate-500 tabular-nums">${p.oppGp} tracked game${p.oppGp === 1 ? '' : 's'}</span>` : `<span class="text-[10px] text-slate-600">No matchup data yet</span>`}
               </div>
-              <div class="grid grid-cols-5 gap-1.5 text-xs tabular-nums sm:gap-2">
+              <div class="grid grid-cols-3 gap-1.5 text-xs tabular-nums sm:grid-cols-6 sm:gap-2">
                 <div class="rounded-lg bg-surface-850 px-1.5 py-1.5 sm:px-2"><span class="block text-[10px] text-slate-400">DEF</span><span class="font-bold text-indigo-300">${fmtVal(p.defScore, 'dec1')}</span></div>
                 <div class="rounded-lg bg-surface-850 px-1.5 py-1.5 sm:px-2"><span class="block text-[10px] text-slate-400">OPP PTS</span><span class="font-semibold text-slate-100">${fmtVal(p.oppPpg, 'dec1')}</span></div>
                 <div class="rounded-lg bg-surface-850 px-1.5 py-1.5 sm:px-2"><span class="block text-[10px] text-slate-400">Margin</span><span class="font-bold ${marginColorClass(p.ptsMargin)}">${fmtVal(p.ptsMargin, 'signed1')}</span></div>
+                <div class="rounded-lg bg-surface-850 px-1.5 py-1.5 sm:px-2"><span class="block text-[10px] text-slate-400">REB&plusmn;</span><span class="font-bold ${marginColorClass(p.rebMargin)}">${fmtVal(p.rebMargin, 'signed1')}</span></div>
                 <div class="rounded-lg bg-surface-850 px-1.5 py-1.5 sm:px-2"><span class="block text-[10px] text-slate-400">OPP FG%</span><span class="font-semibold text-slate-100">${fmtVal(p.oppFgPct, 'pct')}</span></div>
                 <div class="rounded-lg bg-surface-850 px-1.5 py-1.5 sm:px-2"><span class="block text-[10px] text-slate-400">OPP 3P%</span><span class="font-semibold text-slate-100">${fmtVal(p.oppTpPct, 'pct')}</span></div>
               </div>
@@ -1778,8 +1852,9 @@
             let highlight = '';
             if (c.key === 'gameScore') highlight = 'font-bold text-sky-400';
             else if (c.key === 'tsPct') highlight = 'font-semibold text-sky-300';
+            else if (c.key === 'trbPct') highlight = 'font-semibold text-emerald-300';
             else if (c.key === 'defScore') highlight = 'font-semibold text-indigo-300';
-            else if (c.key === 'ptsMargin') highlight = `font-bold ${marginColorClass(p[c.key])}`;
+            else if (c.key === 'ptsMargin' || c.key === 'rebMargin') highlight = `font-bold ${marginColorClass(p[c.key])}`;
             return `<td class="whitespace-nowrap px-2 py-2 sm:px-3.5 sm:py-2.5 ${stickyClass} ${alignClass} ${highlight}" ${c.sticky ? `title="${p[c.key]}"` : ''}>${fmtVal(p[c.key], c.fmt)}</td>`;
           }).join('')}
         </tr>
